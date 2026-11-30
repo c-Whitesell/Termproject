@@ -23,11 +23,12 @@
 [boss]
 name: Ember Warden
 description: Teaches the four basic attack shapes. Get close during Flame Ring, and move once Ember Burst stops following you.
-health: 3200
+health: 3000
 hitbox: 50
 size: 64
 opening: 2.0
 color: #8a3324
+sprite: ember_warden
 
 [phase]
 name: Smouldering

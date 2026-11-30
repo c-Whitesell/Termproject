@@ -38,6 +38,9 @@ public class SaveFile
     private static final String RUNS            = "runs";
     private static final String BEST            = "best";
     private static final String COMPLETED       = "completed";
+    private static final String VOLUME          = "volume";
+    private static final String FULLSCREEN      = "fullscreen";
+    private static final String DAMAGE_NUMBERS  = "damage_numbers";
 
     private final Path path;
 
@@ -99,6 +102,9 @@ public class SaveFile
             writeLine(writer, RUNS, String.valueOf(data.getRunsPlayed()));
             writeLine(writer, BEST, String.valueOf(data.getBestBossesDefeated()));
             writeLine(writer, COMPLETED, String.valueOf(data.getGauntletsCompleted()));
+            writeLine(writer, VOLUME, String.valueOf(data.getVolume()));
+            writeLine(writer, FULLSCREEN, String.valueOf(data.isFullscreen()));
+            writeLine(writer, DAMAGE_NUMBERS, String.valueOf(data.isShowDamageNumbers()));
         }
 
         try
@@ -139,6 +145,7 @@ public class SaveFile
         final Map<String, String> values;
         final SaveData            fresh;
         final Set<String>         unlocks;
+        final SaveData            data;
 
         values = new HashMap<>();
         fresh  = SaveData.createNew();
@@ -175,11 +182,38 @@ public class SaveFile
                                  .collect(Collectors.toList()));
         }
 
-        return new SaveData(number(values, EMBERS, fresh.getEmbers()),
+        data = new SaveData(number(values, EMBERS, fresh.getEmbers()),
                             unlocks,
                             number(values, RUNS, fresh.getRunsPlayed()),
                             number(values, BEST, fresh.getBestBossesDefeated()),
                             number(values, COMPLETED, fresh.getGauntletsCompleted()));
+
+        data.setVolume(number(values, VOLUME, fresh.getVolume()));
+        data.setFullscreen(flag(values, FULLSCREEN, fresh.isFullscreen()));
+        data.setShowDamageNumbers(flag(values, DAMAGE_NUMBERS, fresh.isShowDamageNumbers()));
+
+        return data;
+    }
+
+    private static boolean flag(final Map<String, String> values,
+                                final String              key,
+                                final boolean             defaultValue)
+    {
+        final String value;
+
+        if(!values.containsKey(key))
+        {
+            return defaultValue;
+        }
+
+        value = values.get(key);
+
+        if(!value.equals("true") && !value.equals("false"))
+        {
+            throw new IllegalArgumentException(key + " must be true or false");
+        }
+
+        return Boolean.parseBoolean(value);
     }
 
     // Integer.parseInt throws NumberFormatException, a kind of IllegalArgumentException

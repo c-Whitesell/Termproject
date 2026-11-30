@@ -35,7 +35,7 @@ public final class Controls
     public static final KeyCode DODGE = KeyCode.SPACE;
 
     /**
-     * Leave the game. (Later this will open the pause menu.)
+     * Pause a fight, or go back from a menu.
      */
     public static final KeyCode BACK = KeyCode.ESCAPE;
 

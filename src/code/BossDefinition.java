@@ -24,6 +24,7 @@ public class BossDefinition
     private final List<BossPhase> phases;
     private final boolean         milestone;
     private final double          moveSpeed;
+    private final String          sprite;
 
     /**
      * Builds a boss definition with no description.
@@ -93,12 +94,14 @@ public class BossDefinition
         this.phases       = new ArrayList<>(phases);
         this.milestone    = false;
         this.moveSpeed    = GameConfig.BOSS_MOVE_SPEED;
+        this.sprite       = "";
     }
 
     // used by the "with" methods to copy a definition with one change
     private BossDefinition(final BossDefinition original,
                            final boolean        milestone,
-                           final double         moveSpeed)
+                           final double         moveSpeed,
+                           final String         sprite)
     {
         this.name         = original.name;
         this.maxHealth    = original.maxHealth;
@@ -110,6 +113,7 @@ public class BossDefinition
         this.phases       = original.phases;
         this.milestone    = milestone;
         this.moveSpeed    = moveSpeed;
+        this.sprite       = sprite;
     }
 
     /**
@@ -119,7 +123,7 @@ public class BossDefinition
      */
     public BossDefinition withMilestone(final boolean isMilestone)
     {
-        return new BossDefinition(this, isMilestone, moveSpeed);
+        return new BossDefinition(this, isMilestone, moveSpeed, sprite);
     }
 
     /**
@@ -135,7 +139,25 @@ public class BossDefinition
             throw new IllegalArgumentException("The move speed must be positive");
         }
 
-        return new BossDefinition(this, milestone, speed);
+        return new BossDefinition(this, milestone, speed, sprite);
+    }
+
+    /**
+     * @param spriteName the name of the boss's sprite file (without .txt),
+     *                   or "" to draw it as a plain circle
+     * @return a copy with this change
+     */
+    public BossDefinition withSprite(final String spriteName)
+    {
+        return new BossDefinition(this, milestone, moveSpeed, spriteName);
+    }
+
+    /**
+     * @return the name of the boss's sprite, or "" for none
+     */
+    public String getSprite()
+    {
+        return sprite;
     }
 
     /**

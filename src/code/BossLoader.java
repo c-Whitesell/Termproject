@@ -21,7 +21,8 @@ import java.util.Set;
  * <pre>
  * [boss]              name, health, hitbox, size, opening, color (optional),
  *                     description (optional), milestone (optional yes/no),
- *                     speed (optional, for scripted moves)
+ *                     speed (optional, for scripted moves),
+ *                     sprite (optional, a file in src/resources/sprites without .txt)
  * [phase]             name, health (share of max health at which it starts),
  *                     attacks (comma separated) and/or script, pace (optional),
  *                     combos (optional, e.g. "a + b | c + d"), combo chance (optional)
@@ -237,6 +238,8 @@ public final class BossLoader
         {
             boss = boss.withMoveSpeed(section.number("speed"));
         }
+
+        boss = boss.withSprite(section.optionalText("sprite", ""));
 
         section.checkAllKeysUsed();
 

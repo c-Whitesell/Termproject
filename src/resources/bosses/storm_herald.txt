@@ -10,11 +10,12 @@
 [boss]
 name: Storm Herald
 description: Fills the arena with lines of lightning. Stand in the gaps between the spokes, and get away from it before Static Field.
-health: 4400
+health: 4000
 hitbox: 46
 size: 58
 opening: 2.0
 color: #2f4f8f
+sprite: storm_herald
 
 [phase]
 name: Gathering Storm

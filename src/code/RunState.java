@@ -4,6 +4,7 @@ import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Everything that belongs to one run and is lost when it ends: the owned
@@ -36,7 +37,8 @@ public class RunState
     private double              damageTaken;
 
     /**
-     * Starts a run with the starting abilities equipped and full health.
+     * Starts a run with the standard starting abilities, no starting bonus
+     * and full health.
      *
      * @param unlockedAbilityIds the abilities rewards may offer
      * @param rerolls            how many times the reward choices can be rerolled
@@ -44,22 +46,43 @@ public class RunState
     public RunState(final Collection<String> unlockedAbilityIds,
                     final int                rerolls)
     {
-        final List<String> starting;
+        this(unlockedAbilityIds, rerolls, AbilityLibrary.getStartingLoadout(), null);
+    }
+
+    /**
+     * Starts a run with a chosen loadout and starting bonus, at full health.
+     *
+     * @param unlockedAbilityIds the abilities rewards may offer
+     * @param rerolls            how many times the reward choices can be rerolled
+     * @param loadoutIds         the ability id for each slot, in order; null
+     *                           (or a shorter list) leaves a slot empty
+     * @param startingBonus      a passive to start with, or null for none
+     * @throws IllegalArgumentException if there are more ids than slots, no
+     *                                  ability at all, or the same ability twice
+     */
+    public RunState(final Collection<String> unlockedAbilityIds,
+                    final int                rerolls,
+                    final List<String>       loadoutIds,
+                    final Passive            startingBonus)
+    {
+        validateLoadout(loadoutIds);
 
         ownedAbilities      = new ArrayList<>();
         loadout             = new AbilityBar(GameConfig.GCD_SECONDS, GameConfig.GCD_QUEUE_WINDOW_SECONDS);
         stats               = new PlayerStats();
         passives            = new ArrayList<>();
         availableAbilityIds = new LinkedHashSet<>(unlockedAbilityIds);
-        starting            = AbilityLibrary.getStartingLoadout();
 
-        for(int i = 0; i < starting.size(); i++)
+        for(int slot = 0; slot < loadoutIds.size(); slot++)
         {
-            final Ability ability;
+            if(loadoutIds.get(slot) != null)
+            {
+                final Ability ability;
 
-            ability = AbilityLibrary.create(starting.get(i));
-            ownedAbilities.add(ability);
-            loadout.equip(i, ability);
+                ability = AbilityLibrary.create(loadoutIds.get(slot));
+                ownedAbilities.add(ability);
+                loadout.equip(slot, ability);
+            }
         }
 
         playerHealth   = getMaxHealth();
@@ -70,6 +93,35 @@ public class RunState
         secondsPlayed  = 0.0;
         damageDealt    = 0.0;
         damageTaken    = 0.0;
+
+        if(startingBonus != null)
+        {
+            addPassive(startingBonus);
+        }
+    }
+
+    private static void validateLoadout(final List<String> loadoutIds)
+    {
+        final List<String> chosen;
+
+        if(loadoutIds == null || loadoutIds.size() > AbilityBar.NUM_SLOTS)
+        {
+            throw new IllegalArgumentException("A loadout has at most " + AbilityBar.NUM_SLOTS + " abilities");
+        }
+
+        chosen = loadoutIds.stream()
+                           .filter(id -> id != null)
+                           .collect(Collectors.toList());
+
+        if(chosen.isEmpty())
+        {
+            throw new IllegalArgumentException("A run needs at least one ability");
+        }
+
+        if(chosen.stream().distinct().count() != chosen.size())
+        {
+            throw new IllegalArgumentException("An ability cannot be in the loadout twice");
+        }
     }
 
     /**

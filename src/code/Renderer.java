@@ -1,8 +1,10 @@
 import java.util.List;
+import java.util.Map;
 
 import javafx.geometry.VPos;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.image.Image;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.ArcType;
 import javafx.scene.shape.FillRule;
@@ -79,22 +81,29 @@ public class Renderer
     private static final int    FLOOR_RINGS            = 3;
     private static final Font   TEXT_FONT              = Font.font("SansSerif", FontWeight.BOLD, 18);
 
-    private final Canvas          canvas;
-    private final GraphicsContext graphics;
-    private final ShapePainter    painter;
-    private double                scale;
+    private final Canvas             canvas;
+    private final GraphicsContext    graphics;
+    private final ShapePainter       painter;
+    private final Map<String, Image> sprites;
+    private double                   scale;
+    private boolean                  showTexts;
 
     /**
      * Builds a renderer for a canvas.
      *
-     * @param canvas the canvas to draw on
+     * @param canvas  the canvas to draw on
+     * @param sprites pixel-art sprites by name; anything without a sprite is
+     *                drawn as a plain shape
      */
-    public Renderer(final Canvas canvas)
+    public Renderer(final Canvas             canvas,
+                    final Map<String, Image> sprites)
     {
-        this.canvas   = canvas;
-        this.graphics = canvas.getGraphicsContext2D();
-        this.painter  = new ShapePainter();
-        this.scale    = 1.0;
+        this.canvas    = canvas;
+        this.graphics  = canvas.getGraphicsContext2D();
+        this.painter   = new ShapePainter();
+        this.sprites   = sprites;
+        this.scale     = 1.0;
+        this.showTexts = true;
 
         // keep pixel art crisp when images are scaled up
         graphics.setImageSmoothing(false);
@@ -125,6 +134,30 @@ public class Renderer
     }
 
     /**
+     * @param show true to draw damage numbers and other floating text
+     */
+    public void setShowTexts(final boolean show)
+    {
+        showTexts = show;
+    }
+
+    /**
+     * Draws just the background and an empty arena, e.g. behind the menus.
+     *
+     * @param arena the arena to draw
+     */
+    public void renderEmptyArena(final CircularArena arena)
+    {
+        graphics.setTransform(scale, 0.0, 0.0, scale, 0.0, 0.0);
+        graphics.setGlobalAlpha(1.0);
+
+        graphics.setFill(BACKGROUND_COLOR);
+        graphics.fillRect(0.0, 0.0, GameConfig.VIRTUAL_WIDTH, GameConfig.VIRTUAL_HEIGHT);
+
+        drawArena(arena);
+    }
+
+    /**
      * @return the canvas being drawn on
      */
     public Canvas getCanvas()
@@ -150,7 +183,11 @@ public class Renderer
         drawBoss(world.getBoss(), world.getPlayer().getPosition());
         drawProjectiles(world.getProjectiles());
         drawPlayer(world.getPlayer());
-        drawTexts(world.getTexts());
+
+        if(showTexts)
+        {
+            drawTexts(world.getTexts());
+        }
     }
 
     private void drawArena(final CircularArena arena)
@@ -270,18 +307,38 @@ public class Renderer
             strokeCircle(boss.getPosition(), boss.getVisualRadius() + GLOW_GAP * (1.0 + pulse));
         }
 
+        if(sprites.containsKey(boss.getDefinition().getSprite()))
+        {
+            drawSprite(sprites.get(boss.getDefinition().getSprite()), boss.getPosition(),
+                       boss.getVisualRadius() * 2.0);
+        }
+        else
+        {
+            drawPlainBoss(boss, color, playerPosition);
+        }
+
+        // the hitbox ring shows exactly where the boss can be hit
+        graphics.setStroke(HITBOX_COLOR);
+        graphics.setLineWidth(FLOOR_LINE_WIDTH);
+        graphics.setLineDashes(HITBOX_DASH_LENGTH);
+        strokeCircle(boss.getHitboxCenter(), boss.getRadius());
+        graphics.setLineDashes(null);
+    }
+
+    // a boss with no sprite: a coloured circle whose eye looks at the player
+    private void drawPlainBoss(final Boss    boss,
+                               final Color   color,
+                               final Vector2 playerPosition)
+    {
+        final Vector2 toPlayer;
+        final Vector2 eye;
+
         graphics.setFill(color);
         fillCircle(boss.getPosition(), boss.getVisualRadius());
 
         graphics.setStroke(color.brighter().brighter());
         graphics.setLineWidth(BODY_EDGE_WIDTH);
         strokeCircle(boss.getPosition(), boss.getVisualRadius());
-
-        graphics.setStroke(HITBOX_COLOR);
-        graphics.setLineWidth(FLOOR_LINE_WIDTH);
-        graphics.setLineDashes(HITBOX_DASH_LENGTH);
-        strokeCircle(boss.getHitboxCenter(), boss.getRadius());
-        graphics.setLineDashes(null);
 
         toPlayer = playerPosition.subtract(boss.getPosition()).normalize();
         eye      = boss.getPosition().add(toPlayer.multiply(boss.getVisualRadius() * EYE_DISTANCE_SHARE));
@@ -314,12 +371,22 @@ public class Renderer
             graphics.setGlobalAlpha(INVULNERABLE_OPACITY);
         }
 
-        graphics.setFill(PLAYER_COLOR);
-        fillCircle(position, player.getRadius());
+        if(sprites.containsKey(GameConfig.PLAYER_SPRITE))
+        {
+            final Image sprite;
 
-        graphics.setStroke(PLAYER_EDGE_COLOR);
-        graphics.setLineWidth(BODY_EDGE_WIDTH);
-        strokeCircle(position, player.getRadius());
+            sprite = sprites.get(GameConfig.PLAYER_SPRITE);
+            drawSprite(sprite, position, sprite.getWidth() * GameConfig.PLAYER_SPRITE_SCALE);
+        }
+        else
+        {
+            graphics.setFill(PLAYER_COLOR);
+            fillCircle(position, player.getRadius());
+
+            graphics.setStroke(PLAYER_EDGE_COLOR);
+            graphics.setLineWidth(BODY_EDGE_WIDTH);
+            strokeCircle(position, player.getRadius());
+        }
 
         graphics.setStroke(POINTER_COLOR);
         graphics.setLineCap(StrokeLineCap.ROUND);
@@ -366,6 +433,14 @@ public class Renderer
             default:
                 return SLOW_RING_COLOR;
         }
+    }
+
+    // a sprite centred on a point; image smoothing is off, so pixels stay sharp
+    private void drawSprite(final Image   sprite,
+                            final Vector2 center,
+                            final double  size)
+    {
+        graphics.drawImage(sprite, center.getX() - size / 2.0, center.getY() - size / 2.0, size, size);
     }
 
     private void drawTexts(final List<FloatingText> texts)

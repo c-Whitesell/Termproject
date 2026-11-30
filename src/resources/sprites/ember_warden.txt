@@ -1,0 +1,19 @@
+# Ember Warden: a burning stone golem.
+# One character per pixel; edit the grid or the palette to change the art.
+palette: .=transparent K=#2a0d06 R=#8a3324 O=#e0662b Y=#ffd166 E=#fff3b0
+....Y..YY..Y....
+...YOY.OO.YOY...
+...OOOYOOYOOO...
+..KRRRRRRRRRRK..
+.KRROOROOROORRK.
+.KRRYERRRREYRRK.
+.KRRYYRRRRYYRRK.
+.KRRRRRRRRRRRRK.
+.KRROOOOOOOORRK.
+KRRRORRRRRRORRRK
+KRRRRRRRRRRRRRRK
+KRRKRRRRRRRRKRRK
+.KK.KRRRRRRK.KK.
+....KRRKKRRK....
+....KRRK.KRRK...
+....KKK...KKK...

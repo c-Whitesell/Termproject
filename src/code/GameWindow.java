@@ -41,8 +41,8 @@ public class GameWindow
     private static final double HUD_MARGIN        = 12.0;
     private static final double HINT_WIDTH        = 420.0;
     private static final String HINT_TEXT         =
-        "WASD move \u00b7 Mouse aim \u00b7 1-5 abilities \u00b7 Space dodge\n" +
-        "F11 fullscreen \u00b7 F3 debug \u00b7 Esc menu";
+        "WASD move \u00b7 Mouse aim \u00b7 1-6 abilities \u00b7 Space dodge\n" +
+        "F11 fullscreen \u00b7 F3 debug \u00b7 Esc pause / back";
     private static final String HINT_STYLE        =
         "-fx-text-fill: #6f7a91; -fx-font-size: 13px; -fx-text-alignment: right;";
     private static final String FULLSCREEN_HINT   = "Press F11 to leave fullscreen";
@@ -65,16 +65,20 @@ public class GameWindow
      */
     public GameWindow(final String title)
     {
-        final CircularArena arena;
-        final Scene         scene;
-        final double        startWidth;
+        final CircularArena        arena;
+        final List<BossDefinition> gauntlet;
+        final Scene                scene;
+        final double               startWidth;
 
         canvas       = new Canvas(GameConfig.VIRTUAL_WIDTH, GameConfig.VIRTUAL_HEIGHT);
         input        = new InputState();
-        renderer     = new Renderer(canvas);
         debugOverlay = new DebugOverlay();
         arena        = GameWorld.createStandardArena();
-        session      = new GameSession(arena, loadGauntlet(arena), new SaveFile(GameConfig.SAVE_FILE));
+        gauntlet     = loadGauntlet(arena);
+        renderer     = new Renderer(canvas, SpriteLoader.loadAll(GameConfig.SPRITE_FOLDER, spriteNames(gauntlet)));
+        session      = new GameSession(arena, gauntlet, new SaveFile(GameConfig.SAVE_FILE),
+                                       this::closeStage,
+                                       this::switchFullscreen);
         loop         = new GameLoop(session, input, renderer, debugOverlay);
         hudLayer     = buildHudLayer();
 
@@ -98,7 +102,12 @@ public class GameWindow
         root.heightProperty().addListener((property, oldHeight, newHeight) -> updateScale());
         connectInput(scene);
 
-        stage.setOnShown(event -> loop.start());
+        // the saved fullscreen setting applies once the window is open
+        stage.setOnShown(event ->
+        {
+            stage.setFullScreen(session.getSave().isFullscreen());
+            loop.start();
+        });
         stage.setOnHidden(event -> loop.stop());
 
         updateScale();
@@ -139,6 +148,37 @@ public class GameWindow
         }
 
         return bosses;
+    }
+
+    // given to the session; only called once the stage exists
+    private void closeStage()
+    {
+        stage.close();
+    }
+
+    // given to the session; only called once the stage exists
+    private void switchFullscreen(final boolean fullscreen)
+    {
+        stage.setFullScreen(fullscreen);
+    }
+
+    // the player's sprite plus every boss's, if it has one
+    private static List<String> spriteNames(final List<BossDefinition> gauntlet)
+    {
+        final List<String> names;
+
+        names = new ArrayList<>();
+        names.add(GameConfig.PLAYER_SPRITE);
+
+        for(final BossDefinition boss : gauntlet)
+        {
+            if(!boss.getSprite().isEmpty())
+            {
+                names.add(boss.getSprite());
+            }
+        }
+
+        return names;
     }
 
     private Pane buildHudLayer()
@@ -243,7 +283,7 @@ public class GameWindow
         }
         else if(key == Controls.BACK)
         {
-            stage.close();
+            session.handleBack();
         }
 
         input.keyPressed(key);

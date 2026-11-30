@@ -18,13 +18,14 @@
 [boss]
 name: Astral Arbiter
 description: MILESTONE - a scripted fight you can retry as often as you need. It walks between set spots. Magenta attacks are lethal: be outside them, or dodge as they land.
-health: 5200
+health: 4800
 hitbox: 50
 size: 60
 opening: 2.5
 color: #6b3fa0
 speed: 200
 milestone: yes
+sprite: astral_arbiter
 
 [phase]
 name: Verdict

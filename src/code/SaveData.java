@@ -3,20 +3,30 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 
 /**
- * Progress that lasts between runs: Embers, permanent unlocks and a few
- * records. This class only holds the data and its rules; SaveFile reads
- * and writes it.
+ * Progress that lasts between runs: Embers, permanent unlocks, a few
+ * records, and the player's settings. This class only holds the data and
+ * its rules; SaveFile reads and writes it.
  *
  * @author Connor Whitesell
  * @version 1.0
  */
 public class SaveData
 {
+    /**
+     * The volume of a new player, from 0 to 100.
+     */
+    public static final int DEFAULT_VOLUME = 70;
+
+    private static final int MAX_VOLUME = 100;
+
     private final Set<String> unlocks;
     private int               embers;
     private int               runsPlayed;
     private int               bestBossesDefeated;
     private int               gauntletsCompleted;
+    private int               volume;
+    private boolean           fullscreen;
+    private boolean           showDamageNumbers;
 
     /**
      * Builds save data.
@@ -45,6 +55,9 @@ public class SaveData
         this.runsPlayed         = runsPlayed;
         this.bestBossesDefeated = bestBossesDefeated;
         this.gauntletsCompleted = gauntletsCompleted;
+        this.volume             = DEFAULT_VOLUME;
+        this.fullscreen         = false;
+        this.showDamageNumbers  = true;
     }
 
     /**
@@ -107,6 +120,54 @@ public class SaveData
     public boolean isUnlocked(final String id)
     {
         return unlocks.contains(id);
+    }
+
+    /**
+     * @param newVolume the sound volume, from 0 to 100 (values outside are clamped)
+     */
+    public void setVolume(final int newVolume)
+    {
+        volume = Math.max(0, Math.min(MAX_VOLUME, newVolume));
+    }
+
+    /**
+     * @param isFullscreen true to play in fullscreen
+     */
+    public void setFullscreen(final boolean isFullscreen)
+    {
+        fullscreen = isFullscreen;
+    }
+
+    /**
+     * @param show true to show damage numbers over the arena
+     */
+    public void setShowDamageNumbers(final boolean show)
+    {
+        showDamageNumbers = show;
+    }
+
+    /**
+     * @return the sound volume, from 0 to 100
+     */
+    public int getVolume()
+    {
+        return volume;
+    }
+
+    /**
+     * @return true to play in fullscreen
+     */
+    public boolean isFullscreen()
+    {
+        return fullscreen;
+    }
+
+    /**
+     * @return true to show damage numbers over the arena
+     */
+    public boolean isShowDamageNumbers()
+    {
+        return showDamageNumbers;
     }
 
     /**

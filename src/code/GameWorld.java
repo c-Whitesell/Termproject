@@ -40,6 +40,7 @@ public class GameWorld
     private final List<Projectile>          projectiles;
     private final List<AreaFlash>           flashes;
     private final List<FloatingText>        texts;
+    private final List<GameEvent>           events;
     private Player                          player;
     private Boss                            boss;
     private EncounterState                  state;
@@ -90,6 +91,7 @@ public class GameWorld
         this.projectiles    = new ArrayList<>();
         this.flashes        = new ArrayList<>();
         this.texts          = new ArrayList<>();
+        this.events         = new ArrayList<>();
         this.attempt        = 0;
 
         restart();
@@ -163,6 +165,32 @@ public class GameWorld
     {
         attacks.add(new ActiveAttack(definition, boss.getAttackOrigin(),
                                      player.getPosition(), random));
+        recordEvent(GameEvent.BOSS_ATTACK);
+    }
+
+    /**
+     * Notes that something happened, for sounds and other reactions.
+     *
+     * @param event what happened
+     */
+    public void recordEvent(final GameEvent event)
+    {
+        events.add(event);
+    }
+
+    /**
+     * Hands over everything that happened since the last call, and forgets it.
+     *
+     * @return the events, oldest first
+     */
+    public List<GameEvent> takeEvents()
+    {
+        final List<GameEvent> taken;
+
+        taken = new ArrayList<>(events);
+        events.clear();
+
+        return taken;
     }
 
     /**
@@ -424,11 +452,13 @@ public class GameWorld
         {
             state = EncounterState.PLAYER_DEFEATED;
             attacks.clear();
+            recordEvent(GameEvent.PLAYER_DEFEATED);
         }
         else if(boss.isDefeated())
         {
             state = EncounterState.BOSS_DEFEATED;
             attacks.clear();
+            recordEvent(GameEvent.BOSS_DEFEATED);
         }
     }
 
@@ -470,6 +500,8 @@ public class GameWorld
             // the boss is between phases and cannot be hurt
             return;
         }
+
+        recordEvent(GameEvent.BOSS_HIT);
 
         if(critical)
         {
@@ -564,6 +596,7 @@ public class GameWorld
 
         damageTaken += player.takeLethalHit();
         addText(player.getPosition(), "LETHAL", FloatingText.Kind.PLAYER_DAMAGE);
+        recordEvent(GameEvent.PLAYER_HIT);
 
         return true;
     }
@@ -591,6 +624,8 @@ public class GameWorld
         {
             addText(player.getPosition(), "-" + formatNumber(lost), FloatingText.Kind.PLAYER_DAMAGE);
         }
+
+        recordEvent(GameEvent.PLAYER_HIT);
 
         if(player.getShield() < shieldBefore)
         {

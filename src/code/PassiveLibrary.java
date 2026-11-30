@@ -1,5 +1,6 @@
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Every passive upgrade that rewards can offer.
@@ -29,8 +30,20 @@ public final class PassiveLibrary
      */
     public static final double VITALITY_HEALTH = 20.0;
 
+    private static final List<String> STARTING_BONUS_IDS = List.of(VITALITY, "focus", "haste");
+
     private PassiveLibrary()
     {
+    }
+
+    /**
+     * @return the passives a run may start with (chosen on the preparation screen)
+     */
+    public static List<Passive> getStartingBonuses()
+    {
+        return getAll().stream()
+                       .filter(passive -> STARTING_BONUS_IDS.contains(passive.getId()))
+                       .collect(Collectors.toList());
     }
 
     /**

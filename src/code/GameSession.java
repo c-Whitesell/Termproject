@@ -1,22 +1,25 @@
 import java.io.IOException;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 import javafx.scene.layout.Pane;
 
 /**
- * Runs MyGame from fight to fight: it owns the current run and the current
- * encounter, decides which screen is showing, awards Embers and saves
- * progress.
+ * Runs MyGame from screen to screen: it owns the current run and the
+ * current encounter, decides which screen is showing, awards Embers, saves
+ * progress and plays sound effects.
  *
- * The flow of a run:
- *   fight -> short result pause -> intermission (reward + loadout) -> next fight
- *   ... until the player dies or every boss is defeated -> run summary
+ * The flow:
+ *   main menu -> preparation -> fight -> result pause -> intermission -> next fight
+ *   ... until the player dies, abandons, or defeats every boss -> run summary -> main menu
  *
  * Dying to a milestone boss does not end the run: after the result pause
  * the same fight starts again, with the build and health the player had
- * when it began.
+ * when it began. Esc pauses a fight; the fight is frozen while paused.
  *
  * GameLoop calls update() and render() every frame; the screens call the
  * public methods when the player clicks something.
@@ -29,6 +32,10 @@ public class GameSession
     // which part of the flow is showing
     private enum Screen
     {
+        MAIN_MENU,
+        PREPARATION,
+        UNLOCKS,
+        SETTINGS,
         COMBAT,
         RESULT,
         INTERMISSION,
@@ -40,50 +47,81 @@ public class GameSession
     private final SaveFile             saveFile;
     private final SaveData             save;
     private final Random               random;
+    private final Runnable             closeWindow;
+    private final Consumer<Boolean>    setFullscreen;
+    private final SoundEffects         sounds;
     private final CombatHud            hud;
+    private final MainMenuScreen       mainMenu;
+    private final PreparationScreen    preparation;
+    private final UnlocksScreen        unlocks;
+    private final SettingsScreen       settings;
+    private final PauseScreen          pause;
     private final IntermissionScreen   intermission;
     private final RunSummaryScreen     summary;
+    private final List<MenuScreen>     menus;
     private final Pane                 uiRoot;
     private RunState                   run;
     private GameWorld                  world;
     private Screen                     screen;
+    private Screen                     settingsReturn;
+    private boolean                    paused;
     private double                     resultSecondsLeft;
     private boolean                    runOver;
     private boolean                    retrying;
     private String                     earnedText;
 
     /**
-     * Loads the saved progress and starts the first run.
+     * Loads the saved progress and opens the main menu.
      *
-     * @param arena    the arena every fight takes place in
-     * @param gauntlet the bosses, in the order they are fought
-     * @param saveFile where progress is kept
+     * @param arena         the arena every fight takes place in
+     * @param gauntlet      the bosses, in the order they are fought
+     * @param saveFile      where progress is kept
+     * @param closeWindow   closes the game window (back to the terminal menu)
+     * @param setFullscreen switches the game window in or out of fullscreen
      * @throws IllegalArgumentException if a value is null or the gauntlet is empty
      */
     public GameSession(final CircularArena        arena,
                        final List<BossDefinition> gauntlet,
-                       final SaveFile             saveFile)
+                       final SaveFile             saveFile,
+                       final Runnable             closeWindow,
+                       final Consumer<Boolean>    setFullscreen)
     {
-        if(arena == null || gauntlet == null || gauntlet.isEmpty() || saveFile == null)
+        if(arena == null || gauntlet == null || gauntlet.isEmpty() || saveFile == null ||
+           closeWindow == null || setFullscreen == null)
         {
-            throw new IllegalArgumentException("A session needs an arena, bosses and a save file");
+            throw new IllegalArgumentException("A session needs an arena, bosses, a save file and window controls");
         }
 
-        this.arena        = arena;
-        this.gauntlet     = List.copyOf(gauntlet);
-        this.saveFile     = saveFile;
-        this.save         = saveFile.load();
-        this.random       = new Random();
-        this.hud          = new CombatHud();
-        this.intermission = new IntermissionScreen(this);
-        this.summary      = new RunSummaryScreen(this);
-        this.uiRoot       = new Pane(hud.getNode(), intermission.getNode(), summary.getNode());
+        this.arena         = arena;
+        this.gauntlet      = List.copyOf(gauntlet);
+        this.saveFile      = saveFile;
+        this.save          = saveFile.load();
+        this.random        = new Random();
+        this.closeWindow   = closeWindow;
+        this.setFullscreen = setFullscreen;
+        this.sounds        = new SoundEffects(save.getVolume() / 100.0);
+        this.hud           = new CombatHud();
+        this.mainMenu      = new MainMenuScreen(this);
+        this.preparation   = new PreparationScreen(this);
+        this.unlocks       = new UnlocksScreen(this);
+        this.settings      = new SettingsScreen(this);
+        this.pause         = new PauseScreen(this);
+        this.intermission  = new IntermissionScreen(this);
+        this.summary       = new RunSummaryScreen(this);
+        this.menus         = List.of(mainMenu, preparation, unlocks, settings, pause, intermission, summary);
+        this.uiRoot        = new Pane(hud.getNode());
+        this.paused        = false;
+
+        for(final MenuScreen menu : menus)
+        {
+            uiRoot.getChildren().add(menu.getNode());
+        }
 
         // clicks on empty parts of the UI layer fall through to the game
         uiRoot.setPickOnBounds(false);
         hud.getNode().setMouseTransparent(true);
 
-        startNewRun();
+        openMainMenu();
     }
 
     /**
@@ -95,9 +133,83 @@ public class GameSession
     }
 
     /**
-     * Starts a new run with the unlocked abilities and rerolls, at the first boss.
+     * Shows the main menu. Any fight in progress is dropped.
      */
-    public void startNewRun()
+    public void openMainMenu()
+    {
+        world  = null;
+        paused = false;
+        showOnly(Screen.MAIN_MENU, mainMenu);
+    }
+
+    /**
+     * Shows the preparation screen for a new run.
+     */
+    public void openPreparation()
+    {
+        showOnly(Screen.PREPARATION, preparation);
+    }
+
+    /**
+     * Shows the unlock shop.
+     */
+    public void openUnlocks()
+    {
+        showOnly(Screen.UNLOCKS, unlocks);
+    }
+
+    /**
+     * Shows the settings, from the main menu or from the pause menu.
+     */
+    public void openSettings()
+    {
+        if(paused)
+        {
+            settingsReturn = Screen.COMBAT;
+        }
+        else
+        {
+            settingsReturn = Screen.MAIN_MENU;
+        }
+
+        showOnly(Screen.SETTINGS, settings);
+    }
+
+    /**
+     * Saves the settings and goes back to where they were opened from.
+     */
+    public void closeSettings()
+    {
+        saveProgress();
+
+        if(settingsReturn == Screen.COMBAT)
+        {
+            // back to the (still paused) fight's pause menu
+            showOnly(Screen.COMBAT, pause);
+        }
+        else
+        {
+            openMainMenu();
+        }
+    }
+
+    /**
+     * Applies the current settings at once (volume and fullscreen).
+     */
+    public void applySettings()
+    {
+        sounds.setVolume(save.getVolume() / 100.0);
+        setFullscreen.accept(save.isFullscreen());
+    }
+
+    /**
+     * Starts a run with the chosen loadout and bonus, at the first boss.
+     *
+     * @param loadoutIds    the ability id for each slot (null for empty)
+     * @param startingBonus a passive to start with, or null
+     */
+    public void startRun(final List<String> loadoutIds,
+                         final Passive      startingBonus)
     {
         final int rerolls;
 
@@ -110,7 +222,7 @@ public class GameSession
             rerolls = GameConfig.BASE_REROLLS;
         }
 
-        run      = new RunState(unlockedAbilityIds(), rerolls);
+        run      = new RunState(getUnlockedAbilityIds(), rerolls, loadoutIds, startingBonus);
         runOver  = false;
         retrying = false;
 
@@ -126,7 +238,80 @@ public class GameSession
     }
 
     /**
-     * Moves the session forward by one update.
+     * Reacts to Esc: pauses or resumes a fight, leaves a menu, or (on the
+     * main menu) goes back to the terminal menu.
+     */
+    public void handleBack()
+    {
+        switch(screen)
+        {
+            case COMBAT:
+                if(paused)
+                {
+                    resume();
+                }
+                else
+                {
+                    paused = true;
+                    pause.show();
+                }
+                break;
+
+            case SETTINGS:
+                closeSettings();
+                break;
+
+            case PREPARATION:
+            case UNLOCKS:
+            case SUMMARY:
+                openMainMenu();
+                break;
+
+            case MAIN_MENU:
+                quitGame();
+                break;
+
+            default:
+                // the result pause and the intermission ignore Esc
+                break;
+        }
+    }
+
+    /**
+     * Unfreezes a paused fight.
+     */
+    public void resume()
+    {
+        paused = false;
+        pause.hide();
+        takeKeyboardFocus();
+    }
+
+    /**
+     * Ends the current run early, as a loss, and shows its summary.
+     */
+    public void abandonRun()
+    {
+        paused = false;
+
+        run.recordFailedAttempt(world);
+        endRun();
+        saveProgress();
+        showSummary();
+    }
+
+    /**
+     * Saves and closes the game window, going back to the terminal menu.
+     */
+    public void quitGame()
+    {
+        saveProgress();
+        closeWindow.run();
+    }
+
+    /**
+     * Moves the session forward by one update. Fights only move while they
+     * are being played (not paused, not in a menu).
      *
      * @param seconds the length of the update
      * @param input   what the player is pressing
@@ -134,19 +319,20 @@ public class GameSession
     public void update(final double     seconds,
                        final InputState input)
     {
-        if(screen == Screen.COMBAT)
+        if(paused || (screen != Screen.COMBAT && screen != Screen.RESULT))
         {
-            world.update(seconds, input);
+            return;
+        }
 
-            if(world.getState() != EncounterState.IN_PROGRESS)
-            {
-                finishEncounter();
-            }
+        world.update(seconds, input);
+        playSounds();
+
+        if(screen == Screen.COMBAT && world.getState() != EncounterState.IN_PROGRESS)
+        {
+            finishEncounter();
         }
         else if(screen == Screen.RESULT)
         {
-            // effects keep fading while the result is shown
-            world.update(seconds, input);
             resultSecondsLeft -= seconds;
 
             if(resultSecondsLeft <= 0.0)
@@ -157,12 +343,20 @@ public class GameSession
     }
 
     /**
-     * Draws the current encounter and the HUD.
+     * Draws the current encounter (or an empty arena behind the menus) and the HUD.
      *
      * @param renderer draws the world
      */
     public void render(final Renderer renderer)
     {
+        renderer.setShowTexts(save.isShowDamageNumbers());
+
+        if(world == null)
+        {
+            renderer.renderEmptyArena(arena);
+            return;
+        }
+
         renderer.render(world);
 
         if(screen == Screen.COMBAT || screen == Screen.RESULT)
@@ -200,6 +394,17 @@ public class GameSession
     }
 
     /**
+     * @return the ids of every unlocked ability, in the library's order
+     */
+    public List<String> getUnlockedAbilityIds()
+    {
+        return AbilityLibrary.getAllIds()
+                             .stream()
+                             .filter(save::isUnlocked)
+                             .collect(Collectors.toList());
+    }
+
+    /**
      * @return the current run
      */
     public RunState getRun()
@@ -208,7 +413,7 @@ public class GameSession
     }
 
     /**
-     * @return the saved progress
+     * @return the saved progress and settings
      */
     public SaveData getSave()
     {
@@ -216,67 +421,99 @@ public class GameSession
     }
 
     /**
-     * @return the current (or just finished) encounter
+     * @return the current (or just finished) encounter, or null in the menus
      */
     public GameWorld getWorld()
     {
         return world;
     }
 
-    private List<String> unlockedAbilityIds()
+    // hides every menu screen, then shows one; the HUD only shows during fights
+    private void showOnly(final Screen     newScreen,
+                          final MenuScreen menu)
     {
-        return AbilityLibrary.getAllIds()
-                             .stream()
-                             .filter(save::isUnlocked)
-                             .collect(Collectors.toList());
+        hideAllMenus();
+        hud.getNode().setVisible(newScreen == Screen.COMBAT);
+        screen = newScreen;
+        menu.show();
+    }
+
+    private void hideAllMenus()
+    {
+        for(final MenuScreen menu : menus)
+        {
+            menu.hide();
+        }
     }
 
     private void startEncounter()
     {
+        hideAllMenus();
+
         world  = new GameWorld(arena, gauntlet.get(run.getBossesDefeated()), run::createPlayer);
         screen = Screen.COMBAT;
+        paused = false;
 
-        intermission.hide();
-        summary.hide();
         hud.getNode().setVisible(true);
+        takeKeyboardFocus();
+    }
 
-        // take the keyboard back from any menu control
+    // takes the keyboard back from any menu control, so Space and 1-6 reach the game
+    private void takeKeyboardFocus()
+    {
         if(uiRoot.getScene() != null)
         {
             uiRoot.getScene().getRoot().requestFocus();
         }
     }
 
+    // each kind of event makes its sound at most once per update, so a burst
+    // of projectiles does not stack up into one loud noise
+    private void playSounds()
+    {
+        final Set<GameEvent> played;
+
+        played = EnumSet.noneOf(GameEvent.class);
+
+        for(final GameEvent event : world.takeEvents())
+        {
+            if(played.add(event))
+            {
+                sounds.play(event);
+            }
+        }
+    }
+
     /*
-     * Called once when a fight ends: the run records it, a victory earns
-     * Embers, a defeat or the last victory ends the run, and the progress
-     * is saved straight away so nothing is lost if the game is closed.
+     * Called once when a fight ends. A milestone death only records the
+     * attempt; otherwise the run records the fight, a victory earns Embers,
+     * a defeat or the last victory ends the run, and the progress is saved
+     * straight away so nothing is lost if the game is closed.
      */
     private void finishEncounter()
     {
         if(world.getState() == EncounterState.PLAYER_DEFEATED && world.getBoss().getDefinition().isMilestone())
         {
             run.recordFailedAttempt(world);
-            retrying          = true;
-            screen            = Screen.RESULT;
-            resultSecondsLeft = GameConfig.RESULT_PAUSE_SECONDS;
-            return;
+            retrying = true;
         }
-
-        run.recordEncounter(world);
-
-        if(world.getState() == EncounterState.BOSS_DEFEATED)
+        else
         {
-            awardEmbers();
-        }
+            run.recordEncounter(world);
 
-        if(world.getState() == EncounterState.PLAYER_DEFEATED ||
-           run.getBossesDefeated() >= gauntlet.size())
-        {
-            endRun();
-        }
+            if(world.getState() == EncounterState.BOSS_DEFEATED)
+            {
+                awardEmbers();
+            }
 
-        saveProgress();
+            if(world.getState() == EncounterState.PLAYER_DEFEATED ||
+               run.getBossesDefeated() >= gauntlet.size())
+            {
+                endRun();
+            }
+
+            saveProgress();
+        }
 
         screen            = Screen.RESULT;
         resultSecondsLeft = GameConfig.RESULT_PAUSE_SECONDS;
@@ -362,19 +599,25 @@ public class GameSession
             return;
         }
 
-        hud.getNode().setVisible(false);
-
         if(runOver)
         {
-            screen = Screen.SUMMARY;
-            summary.show(run, gauntlet.size());
+            showSummary();
         }
         else
         {
+            hideAllMenus();
+            hud.getNode().setVisible(false);
             screen = Screen.INTERMISSION;
-            intermission.show(world.getBoss().getName(), earnedText,
-                              gauntlet.get(run.getBossesDefeated()));
+            intermission.show(world.getBoss().getName(), earnedText, gauntlet.get(run.getBossesDefeated()));
         }
+    }
+
+    private void showSummary()
+    {
+        hideAllMenus();
+        hud.getNode().setVisible(false);
+        screen = Screen.SUMMARY;
+        summary.show(run, gauntlet.size());
     }
 
     private void saveProgress()

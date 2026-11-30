@@ -87,9 +87,9 @@ public class Player extends Combatant
 
         moveDirection = readMoveDirection(input);
 
-        if(input.wasPressed(Controls.DODGE))
+        if(input.wasPressed(Controls.DODGE) && tryDodge(moveDirection))
         {
-            tryDodge(moveDirection);
+            world.recordEvent(GameEvent.DODGE);
         }
 
         for(int slot = 0; slot < AbilityBar.NUM_SLOTS; slot++)
@@ -263,12 +263,13 @@ public class Player extends Combatant
         }
     }
 
-    // dodges the way the player is walking, or towards the mouse if standing still
-    private void tryDodge(final Vector2 moveDirection)
+    // dodges the way the player is walking, or towards the mouse if standing
+    // still; returns false if the dodge is still on cooldown
+    private boolean tryDodge(final Vector2 moveDirection)
     {
         if(!dodgeCooldown.isReady())
         {
-            return;
+            return false;
         }
 
         if(moveDirection.length() > 0.0)
@@ -283,6 +284,8 @@ public class Player extends Combatant
         dashTimer.start();
         invulnerableTimer.start();
         dodgeCooldown.start();
+
+        return true;
     }
 
     /*

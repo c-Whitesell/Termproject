@@ -23,7 +23,7 @@ import javafx.scene.layout.VBox;
  * @author Connor Whitesell
  * @version 1.0
  */
-public class IntermissionScreen
+public class IntermissionScreen extends MenuScreen
 {
     private static final double PANEL_WIDTH  = 960.0;
     private static final double PANEL_Y      = 24.0;
@@ -34,7 +34,6 @@ public class IntermissionScreen
     private static final String EMPTY_SLOT   = "(empty)";
 
     private final GameSession            session;
-    private final VBox                   panel;
     private final Label                  title;
     private final Label                  earned;
     private final HBox                   rewardRow;
@@ -46,6 +45,9 @@ public class IntermissionScreen
     private final List<ComboBox<String>> slotBoxes;
     private boolean                      refreshing;
     private boolean                      rewardTaken;
+    private String                       defeatedName;
+    private String                       earnedText;
+    private BossDefinition               upcoming;
 
     /**
      * Builds the screen, hidden.
@@ -54,6 +56,8 @@ public class IntermissionScreen
      */
     public IntermissionScreen(final GameSession session)
     {
+        super(PANEL_WIDTH, PANEL_Y);
+
         this.session     = session;
         this.slotBoxes   = new ArrayList<>();
         this.refreshing  = false;
@@ -73,43 +77,40 @@ public class IntermissionScreen
             loadoutRow.getChildren().add(buildSlotBox(slot));
         }
 
-        panel = new VBox(SPACING,
-                         title,
-                         earned,
-                         UiStyles.label("Choose a reward", UiStyles.HEADING),
-                         rewardRow,
-                         rerollButton,
-                         UiStyles.label("Loadout (keys 1-6)", UiStyles.HEADING),
-                         loadoutRow,
-                         ownedList,
-                         UiStyles.label("Next boss", UiStyles.HEADING),
-                         nextBoss,
-                         continueButton);
-        panel.setStyle(UiStyles.PANEL);
-        panel.setPrefWidth(PANEL_WIDTH);
-        panel.setMaxWidth(PANEL_WIDTH);
-        panel.relocate((GameConfig.VIRTUAL_WIDTH - PANEL_WIDTH) / 2.0, PANEL_Y);
-        panel.setVisible(false);
+        getPanel().getChildren().addAll(title,
+                                        earned,
+                                        UiStyles.label("Choose a reward", UiStyles.HEADING),
+                                        rewardRow,
+                                        rerollButton,
+                                        UiStyles.label("Loadout (keys 1-6)", UiStyles.HEADING),
+                                        loadoutRow,
+                                        ownedList,
+                                        UiStyles.label("Next boss", UiStyles.HEADING),
+                                        nextBoss,
+                                        continueButton);
     }
 
     /**
-     * @return the node to add to the HUD layer
-     */
-    public VBox getNode()
-    {
-        return panel;
-    }
-
-    /**
-     * Fills in the screen for the run's latest victory and shows it.
+     * Shows the screen for the run's latest victory.
      *
-     * @param defeatedName the boss just defeated
-     * @param earnedText   what the victory earned, e.g. "+30 Embers"
-     * @param next         the next boss
+     * @param defeated   the boss just defeated
+     * @param earnedInfo what the victory earned, e.g. "+30 Embers"
+     * @param next       the next boss
      */
-    public void show(final String         defeatedName,
-                     final String         earnedText,
+    public void show(final String         defeated,
+                     final String         earnedInfo,
                      final BossDefinition next)
+    {
+        this.defeatedName = defeated;
+        this.earnedText   = earnedInfo;
+        this.upcoming     = next;
+
+        show();
+    }
+
+    // fills in the victory, new reward choices, the loadout and the next boss
+    @Override
+    protected void refresh()
     {
         final RunState run;
 
@@ -122,19 +123,10 @@ public class IntermissionScreen
                                      Math.round(run.getLastHealing()),
                                      Math.round(run.getPlayerHealth()),
                                      Math.round(run.getMaxHealth())));
-        nextBoss.setText(next.getName() + ": " + next.getDescription());
+        nextBoss.setText(upcoming.getName() + ": " + upcoming.getDescription());
 
         showRewards(session.rollRewards());
         refreshLoadout();
-        panel.setVisible(true);
-    }
-
-    /**
-     * Hides the screen.
-     */
-    public void hide()
-    {
-        panel.setVisible(false);
     }
 
     private void reroll()
@@ -276,7 +268,15 @@ public class IntermissionScreen
             equipped = run.getLoadout().getAbility(slot);
 
             box.getItems().setAll(names);
-            box.getSelectionModel().select(equipped == null ? 0 : owned.indexOf(equipped) + 1);
+
+            if(equipped == null)
+            {
+                box.getSelectionModel().select(0);
+            }
+            else
+            {
+                box.getSelectionModel().select(owned.indexOf(equipped) + 1);
+            }
         }
 
         ownedList.getChildren().clear();
@@ -289,7 +289,7 @@ public class IntermissionScreen
         refreshing = false;
     }
 
-    // e.g. "Arcane Bolt  Lv 2  GCD, Damage  (slot 1)  Fires a projectile for 38 damage."
+    // e.g. "Arcane Bolt   Lv 2   GCD, Damage   (slot 1)   Fires a projectile for 38 damage."
     private static String describeOwned(final Ability  ability,
                                         final RunState run)
     {

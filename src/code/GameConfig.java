@@ -157,6 +157,21 @@ public final class GameConfig
     public static final int MILESTONE_BONUS = 30;
 
     /**
+     * The folder holding the pixel-art sprite files.
+     */
+    public static final String SPRITE_FOLDER = "src/resources/sprites";
+
+    /**
+     * The sprite name of the player.
+     */
+    public static final String PLAYER_SPRITE = "player";
+
+    /**
+     * How many screen pixels each sprite pixel takes up, in virtual pixels.
+     */
+    public static final double PLAYER_SPRITE_SCALE = 2.0;
+
+    /**
      * The file that keeps progress between runs, relative to the project folder.
      */
     public static final String SAVE_FILE = "mygame_save.txt";

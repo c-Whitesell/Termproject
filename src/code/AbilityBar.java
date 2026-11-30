@@ -257,6 +257,14 @@ public class AbilityBar
     {
         ability.activate(world, user);
 
+        // the tests use the bar without a world
+        if(world == null)
+        {
+            return;
+        }
+
+        world.recordEvent(GameEvent.ABILITY_USED);
+
         if(ability.getHealOnUse() > 0.0)
         {
             world.healPlayer(ability.getHealOnUse());

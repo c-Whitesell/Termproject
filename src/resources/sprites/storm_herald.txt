@@ -1,0 +1,19 @@
+# Storm Herald: a storm cloud with a lightning eye.
+# One character per pixel; edit the grid or the palette to change the art.
+palette: .=transparent K=#0b1530 D=#2f4f8f L=#6d8fd6 W=#e8f0ff Y=#ffe14d
+.....KKKKKK.....
+...KKDDDDDDKK...
+..KDDLLDDLLDDK..
+.KDLLLLDDLLLLDK.
+.KDDLLDDDDLLDDK.
+KDDDDWWWWWWDDDDK
+KDDDWWKKKKWWDDDK
+KDDDWKYYYYKWDDDK
+KDDDWKYKKYKWDDDK
+KDDDWWKKKKWWDDDK
+.KDDDDWWWWDDDDK.
+..KKDDDDDDDDKK..
+....KKKKKKKK....
+.....Y....Y.....
+......Y..Y......
+.....Y....Y.....
