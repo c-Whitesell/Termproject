@@ -21,8 +21,8 @@ import javafx.stage.Stage;
  *
  * The window has two layers, both centred:
  * - a Canvas, where Renderer draws the arena and everything in it
- * - a HUD layer of normal JavaFX nodes (labels now; health bars and the
- *   hotbar later), laid out in virtual coordinates
+ * - a HUD layer of normal JavaFX nodes (health bars, the hotbar, labels),
+ *   laid out in virtual coordinates
  *
  * When the window changes size, both layers are scaled by the same amount:
  * the largest scale at which 1280 x 720 still fits. The space left over is
@@ -36,11 +36,12 @@ public class GameWindow
     private static final double ASPECT_RATIO      = (double) GameConfig.VIRTUAL_WIDTH /
                                                     GameConfig.VIRTUAL_HEIGHT;
     private static final double HUD_MARGIN        = 12.0;
-    private static final double HINT_BOTTOM_Y     = GameConfig.VIRTUAL_HEIGHT - 28.0;
+    private static final double HINT_WIDTH        = 420.0;
     private static final String HINT_TEXT         =
-        "WASD: move    Mouse: aim    F11: fullscreen    F3: debug info    Esc: back to menu";
+        "WASD move \u00b7 Mouse aim \u00b7 1-5 abilities \u00b7 Space dodge\n" +
+        "F11 fullscreen \u00b7 F3 debug \u00b7 Esc menu";
     private static final String HINT_STYLE        =
-        "-fx-text-fill: #8d97ad; -fx-font-size: 14px;";
+        "-fx-text-fill: #6f7a91; -fx-font-size: 13px; -fx-text-alignment: right;";
     private static final String FULLSCREEN_HINT   = "Press F11 to leave fullscreen";
 
     private final Stage        stage;
@@ -50,6 +51,7 @@ public class GameWindow
     private final InputState   input;
     private final Renderer     renderer;
     private final DebugOverlay debugOverlay;
+    private final CombatHud    hud;
     private final GameLoop     loop;
 
     /**
@@ -68,8 +70,9 @@ public class GameWindow
         input        = new InputState();
         renderer     = new Renderer(canvas);
         debugOverlay = new DebugOverlay();
+        hud          = new CombatHud();
         world        = new GameWorld();
-        loop         = new GameLoop(world, input, renderer, debugOverlay);
+        loop         = new GameLoop(world, input, renderer, debugOverlay, hud);
         hudLayer     = buildHudLayer();
 
         root = new StackPane(canvas, hudLayer);
@@ -113,13 +116,13 @@ public class GameWindow
 
         hint = new Label(HINT_TEXT);
         hint.setStyle(HINT_STYLE);
-        hint.setAlignment(Pos.CENTER);
-        hint.setPrefWidth(GameConfig.VIRTUAL_WIDTH);
-        hint.relocate(0.0, HINT_BOTTOM_Y);
+        hint.setAlignment(Pos.TOP_RIGHT);
+        hint.setPrefWidth(HINT_WIDTH);
+        hint.relocate(GameConfig.VIRTUAL_WIDTH - HINT_WIDTH - HUD_MARGIN, HUD_MARGIN);
 
         debugOverlay.getNode().relocate(HUD_MARGIN, HUD_MARGIN);
 
-        layer = new Pane(hint, debugOverlay.getNode());
+        layer = new Pane(hud.getNode(), hint, debugOverlay.getNode());
         layer.setMinSize(GameConfig.VIRTUAL_WIDTH, GameConfig.VIRTUAL_HEIGHT);
         layer.setPrefSize(GameConfig.VIRTUAL_WIDTH, GameConfig.VIRTUAL_HEIGHT);
         layer.setMaxSize(GameConfig.VIRTUAL_WIDTH, GameConfig.VIRTUAL_HEIGHT);

@@ -1,7 +1,15 @@
+import java.util.List;
+
+import javafx.geometry.VPos;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
+import javafx.scene.shape.ArcType;
+import javafx.scene.shape.FillRule;
 import javafx.scene.shape.StrokeLineCap;
+import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
+import javafx.scene.text.TextAlignment;
 
 /**
  * Draws the world onto the canvas. It only reads the world and never changes it.
@@ -11,29 +19,57 @@ import javafx.scene.shape.StrokeLineCap;
  * window or a fullscreen monitor. Scaling the drawing (rather than stretching
  * a finished 1280 x 720 picture) keeps lines and future pixel art sharp.
  *
+ * Layers are drawn from the floor up: arena, telegraphs, hit flashes, boss,
+ * projectiles, player, floating text.
+ *
  * @author Connor Whitesell
  * @version 1.0
  */
 public class Renderer
 {
-    private static final Color  BACKGROUND_COLOR  = Color.web("#0b0d12");
-    private static final Color  FLOOR_COLOR       = Color.web("#1b2130");
-    private static final Color  FLOOR_LINE_COLOR  = Color.web("#262e40");
-    private static final Color  EDGE_COLOR        = Color.web("#7d8db0");
-    private static final Color  EDGE_GLOW_COLOR   = Color.web("#7d8db0", 0.25);
-    private static final Color  MARKER_COLOR      = Color.web("#4fc3f7");
-    private static final Color  MARKER_EDGE_COLOR = Color.web("#0d47a1");
-    private static final Color  AIM_COLOR         = Color.web("#4fc3f7", 0.5);
-    private static final double EDGE_WIDTH        = 4.0;
-    private static final double EDGE_GLOW_WIDTH   = 12.0;
-    private static final double FLOOR_LINE_WIDTH  = 2.0;
-    private static final double MARKER_EDGE_WIDTH = 3.0;
-    private static final double AIM_WIDTH         = 2.0;
-    private static final double AIM_DASH_LENGTH   = 8.0;
-    private static final int    FLOOR_RINGS       = 3;
+    private static final Color  BACKGROUND_COLOR       = Color.web("#0b0d12");
+    private static final Color  FLOOR_COLOR            = Color.web("#1b2130");
+    private static final Color  FLOOR_LINE_COLOR       = Color.web("#262e40");
+    private static final Color  EDGE_COLOR             = Color.web("#7d8db0");
+    private static final Color  EDGE_GLOW_COLOR        = Color.web("#7d8db0", 0.25);
+    private static final Color  TELEGRAPH_FILL         = Color.web("#ff8a1f", 0.22);
+    private static final Color  TELEGRAPH_EDGE         = Color.web("#ffb057", 0.9);
+    private static final Color  TELEGRAPH_PROGRESS     = Color.web("#ff8a1f", 0.28);
+    private static final Color  HOSTILE_FLASH          = Color.web("#ff4a2e");
+    private static final Color  FRIENDLY_FLASH         = Color.web("#4fc3f7");
+    private static final double HOSTILE_FLASH_OPACITY  = 0.55;
+    private static final double FRIENDLY_FLASH_OPACITY = 0.35;
+    private static final Color  BOSS_COLOR             = Color.web("#5b2b3c");
+    private static final Color  BOSS_EDGE_COLOR        = Color.web("#d0587a");
+    private static final Color  BOSS_EYE_COLOR         = Color.web("#ffd166");
+    private static final Color  HITBOX_COLOR           = Color.web("#d0587a", 0.5);
+    private static final Color  PLAYER_COLOR           = Color.web("#4fc3f7");
+    private static final Color  PLAYER_EDGE_COLOR      = Color.web("#0d47a1");
+    private static final Color  SHIELD_COLOR           = Color.web("#80deea", 0.8);
+    private static final Color  POINTER_COLOR          = Color.web("#e3f2fd");
+    private static final Color  PROJECTILE_COLOR       = Color.web("#b3e5fc");
+    private static final Color  BOSS_DAMAGE_COLOR      = Color.web("#ffffff");
+    private static final Color  PLAYER_DAMAGE_COLOR    = Color.web("#ff5c5c");
+    private static final Color  INFO_TEXT_COLOR        = Color.web("#ffe082");
+    private static final double EDGE_WIDTH             = 4.0;
+    private static final double EDGE_GLOW_WIDTH        = 12.0;
+    private static final double FLOOR_LINE_WIDTH       = 2.0;
+    private static final double TELEGRAPH_EDGE_WIDTH   = 2.0;
+    private static final double BODY_EDGE_WIDTH        = 3.0;
+    private static final double HITBOX_DASH_LENGTH     = 6.0;
+    private static final double EYE_RADIUS             = 9.0;
+    private static final double EYE_DISTANCE_SHARE     = 0.55;
+    private static final double SHIELD_GAP             = 6.0;
+    private static final double POINTER_LENGTH         = 14.0;
+    private static final double POINTER_GAP            = 4.0;
+    private static final double INVULNERABLE_OPACITY   = 0.45;
+    private static final double FULL_CIRCLE_DEGREES    = 360.0;
+    private static final int    FLOOR_RINGS            = 3;
+    private static final Font   TEXT_FONT              = Font.font("SansSerif", FontWeight.BOLD, 18);
 
     private final Canvas          canvas;
     private final GraphicsContext graphics;
+    private final ShapePainter    painter;
     private double                scale;
 
     /**
@@ -45,6 +81,7 @@ public class Renderer
     {
         this.canvas   = canvas;
         this.graphics = canvas.getGraphicsContext2D();
+        this.painter  = new ShapePainter();
         this.scale    = 1.0;
 
         // keep pixel art crisp when images are scaled up
@@ -76,6 +113,14 @@ public class Renderer
     }
 
     /**
+     * @return the canvas being drawn on
+     */
+    public Canvas getCanvas()
+    {
+        return canvas;
+    }
+
+    /**
      * Draws one frame.
      *
      * @param world the world to draw
@@ -83,21 +128,17 @@ public class Renderer
     public void render(final GameWorld world)
     {
         graphics.setTransform(scale, 0.0, 0.0, scale, 0.0, 0.0);
+        graphics.setGlobalAlpha(1.0);
 
         graphics.setFill(BACKGROUND_COLOR);
         graphics.fillRect(0.0, 0.0, GameConfig.VIRTUAL_WIDTH, GameConfig.VIRTUAL_HEIGHT);
 
         drawArena(world.getArena());
-        drawAimLine(world.getMarkerPosition(), world.getAimPoint());
-        drawMarker(world.getMarkerPosition());
-    }
-
-    /**
-     * @return the canvas being drawn on
-     */
-    public Canvas getCanvas()
-    {
-        return canvas;
+        drawFloorEffects(world);
+        drawBoss(world.getBoss(), world.getPlayer().getPosition());
+        drawProjectiles(world.getProjectiles());
+        drawPlayer(world.getPlayer());
+        drawTexts(world.getTexts());
     }
 
     private void drawArena(final CircularArena arena)
@@ -140,25 +181,160 @@ public class Renderer
                             center.getX(), center.getY() + radius);
     }
 
-    private void drawAimLine(final Vector2 from,
-                             final Vector2 to)
+    /*
+     * Telegraphs and hit flashes are painted on the floor, clipped to the
+     * arena so that zones reaching past the edge (like a donut covering
+     * "everything") stop at the wall.
+     */
+    private void drawFloorEffects(final GameWorld world)
     {
-        graphics.setStroke(AIM_COLOR);
-        graphics.setLineWidth(AIM_WIDTH);
-        graphics.setLineCap(StrokeLineCap.ROUND);
-        graphics.setLineDashes(AIM_DASH_LENGTH);
-        graphics.strokeLine(from.getX(), from.getY(), to.getX(), to.getY());
-        graphics.setLineDashes(null);
+        final CircularArena arena;
+
+        arena = world.getArena();
+
+        graphics.save();
+        graphics.beginPath();
+        graphics.arc(arena.getCenter().getX(), arena.getCenter().getY(),
+                     arena.getRadius(), arena.getRadius(), 0.0, FULL_CIRCLE_DEGREES);
+        graphics.closePath();
+        graphics.clip();
+
+        for(final ActiveAttack attack : world.getAttacks())
+        {
+            painter.paint(attack.getShapes(), TELEGRAPH_FILL, TELEGRAPH_EDGE, attack.getProgress());
+        }
+
+        for(final AreaFlash flash : world.getFlashes())
+        {
+            final Color color;
+
+            if(flash.isFriendly())
+            {
+                color = fade(FRIENDLY_FLASH, FRIENDLY_FLASH_OPACITY * flash.getStrength());
+            }
+            else
+            {
+                color = fade(HOSTILE_FLASH, HOSTILE_FLASH_OPACITY * flash.getStrength());
+            }
+
+            painter.paint(flash.getShapes(), color, color, ShapePainter.NO_PROGRESS);
+        }
+
+        graphics.restore();
     }
 
-    private void drawMarker(final Vector2 position)
+    // the boss's eye looks at the player, so it is clear who it is facing
+    private void drawBoss(final Boss    boss,
+                          final Vector2 playerPosition)
     {
-        graphics.setFill(MARKER_COLOR);
-        fillCircle(position, GameConfig.MARKER_RADIUS);
+        final Vector2 toPlayer;
+        final Vector2 eye;
 
-        graphics.setStroke(MARKER_EDGE_COLOR);
-        graphics.setLineWidth(MARKER_EDGE_WIDTH);
-        strokeCircle(position, GameConfig.MARKER_RADIUS);
+        graphics.setFill(BOSS_COLOR);
+        fillCircle(boss.getPosition(), boss.getVisualRadius());
+
+        graphics.setStroke(BOSS_EDGE_COLOR);
+        graphics.setLineWidth(BODY_EDGE_WIDTH);
+        strokeCircle(boss.getPosition(), boss.getVisualRadius());
+
+        graphics.setStroke(HITBOX_COLOR);
+        graphics.setLineWidth(FLOOR_LINE_WIDTH);
+        graphics.setLineDashes(HITBOX_DASH_LENGTH);
+        strokeCircle(boss.getHitboxCenter(), boss.getRadius());
+        graphics.setLineDashes(null);
+
+        toPlayer = playerPosition.subtract(boss.getPosition()).normalize();
+        eye      = boss.getPosition().add(toPlayer.multiply(boss.getVisualRadius() * EYE_DISTANCE_SHARE));
+
+        graphics.setFill(BOSS_EYE_COLOR);
+        fillCircle(eye, EYE_RADIUS);
+    }
+
+    private void drawProjectiles(final List<Projectile> projectiles)
+    {
+        graphics.setFill(PROJECTILE_COLOR);
+
+        for(final Projectile projectile : projectiles)
+        {
+            fillCircle(projectile.getPosition(), projectile.getRadius());
+        }
+    }
+
+    // the player turns see-through while invulnerable from a dodge
+    private void drawPlayer(final Player player)
+    {
+        final Vector2 position;
+        final Vector2 aim;
+
+        position = player.getPosition();
+        aim      = player.getAimDirection();
+
+        if(player.isInvulnerable())
+        {
+            graphics.setGlobalAlpha(INVULNERABLE_OPACITY);
+        }
+
+        graphics.setFill(PLAYER_COLOR);
+        fillCircle(position, player.getRadius());
+
+        graphics.setStroke(PLAYER_EDGE_COLOR);
+        graphics.setLineWidth(BODY_EDGE_WIDTH);
+        strokeCircle(position, player.getRadius());
+
+        graphics.setStroke(POINTER_COLOR);
+        graphics.setLineCap(StrokeLineCap.ROUND);
+        drawLine(position.add(aim.multiply(player.getRadius() + POINTER_GAP)),
+                 position.add(aim.multiply(player.getRadius() + POINTER_GAP + POINTER_LENGTH)));
+
+        if(player.getShield() > 0.0)
+        {
+            graphics.setStroke(SHIELD_COLOR);
+            graphics.setLineWidth(BODY_EDGE_WIDTH);
+            strokeCircle(position, player.getRadius() + SHIELD_GAP);
+        }
+
+        graphics.setGlobalAlpha(1.0);
+    }
+
+    private void drawTexts(final List<FloatingText> texts)
+    {
+        graphics.setFont(TEXT_FONT);
+        graphics.setTextAlign(TextAlignment.CENTER);
+        graphics.setTextBaseline(VPos.CENTER);
+
+        for(final FloatingText text : texts)
+        {
+            graphics.setFill(fade(textColor(text.getKind()), text.getStrength()));
+            graphics.fillText(text.getText(), text.getPosition().getX(), text.getPosition().getY());
+        }
+    }
+
+    private static Color textColor(final FloatingText.Kind kind)
+    {
+        switch(kind)
+        {
+            case BOSS_DAMAGE:
+                return BOSS_DAMAGE_COLOR;
+
+            case PLAYER_DAMAGE:
+                return PLAYER_DAMAGE_COLOR;
+
+            default:
+                return INFO_TEXT_COLOR;
+        }
+    }
+
+    private static Color fade(final Color  color,
+                              final double opacity)
+    {
+        return new Color(color.getRed(), color.getGreen(), color.getBlue(),
+                         Math.max(0.0, Math.min(1.0, opacity)));
+    }
+
+    private void drawLine(final Vector2 from,
+                          final Vector2 to)
+    {
+        graphics.strokeLine(from.getX(), from.getY(), to.getX(), to.getY());
     }
 
     private void fillCircle(final Vector2 center,
@@ -173,5 +349,182 @@ public class Renderer
     {
         graphics.strokeOval(center.getX() - radius, center.getY() - radius,
                             radius * 2.0, radius * 2.0);
+    }
+
+    /*
+     * Draws attack shapes. This is the Visitor: each shape's accept() calls
+     * back the visit() method for its own kind, so no type checks are
+     * needed. It is an inner class because it draws with the renderer's
+     * GraphicsContext.
+     *
+     * A telegraph is drawn as a light fill and an outline, plus a stronger
+     * fill that grows from the origin as the wind-up progresses, so the
+     * player can see how long they have left.
+     */
+    private class ShapePainter implements ShapeVisitor
+    {
+        // passed as the progress for shapes that should not show a fill-up
+        static final double NO_PROGRESS = -1.0;
+
+        private Color  fill;
+        private Color  edge;
+        private double progress;
+
+        ShapePainter()
+        {
+            fill     = Color.TRANSPARENT;
+            edge     = Color.TRANSPARENT;
+            progress = NO_PROGRESS;
+        }
+
+        void paint(final List<AttackShape> shapes,
+                   final Color             fill,
+                   final Color             edge,
+                   final double            progress)
+        {
+            this.fill     = fill;
+            this.edge     = edge;
+            this.progress = progress;
+
+            graphics.setLineWidth(TELEGRAPH_EDGE_WIDTH);
+
+            for(final AttackShape shape : shapes)
+            {
+                shape.accept(this);
+            }
+        }
+
+        @Override
+        public void visit(final CircleShape shape)
+        {
+            graphics.setFill(fill);
+            fillCircle(shape.getCenter(), shape.getRadius());
+            graphics.setStroke(edge);
+            strokeCircle(shape.getCenter(), shape.getRadius());
+
+            if(showsProgress())
+            {
+                graphics.setFill(TELEGRAPH_PROGRESS);
+                fillCircle(shape.getCenter(), shape.getRadius() * progress);
+            }
+        }
+
+        @Override
+        public void visit(final DonutShape shape)
+        {
+            final double inner;
+            final double outer;
+
+            inner = shape.getInnerRadius();
+            outer = shape.getOuterRadius();
+
+            graphics.setFill(fill);
+            fillRing(shape.getCenter(), inner, outer);
+            graphics.setStroke(edge);
+            strokeCircle(shape.getCenter(), inner);
+
+            if(showsProgress())
+            {
+                graphics.setFill(TELEGRAPH_PROGRESS);
+                fillRing(shape.getCenter(), inner, inner + (outer - inner) * progress);
+            }
+        }
+
+        @Override
+        public void visit(final ConeShape shape)
+        {
+            graphics.setFill(fill);
+            fillCone(shape, shape.getRange());
+            graphics.setStroke(edge);
+            strokeCone(shape);
+
+            if(showsProgress())
+            {
+                graphics.setFill(TELEGRAPH_PROGRESS);
+                fillCone(shape, shape.getRange() * progress);
+            }
+        }
+
+        @Override
+        public void visit(final LineShape shape)
+        {
+            final double halfWidth;
+
+            halfWidth = shape.getHalfWidth();
+
+            // draw in the line's own frame: start at (0, 0), running along +x
+            graphics.save();
+            graphics.translate(shape.getStart().getX(), shape.getStart().getY());
+            graphics.rotate(Math.toDegrees(shape.getAngle()));
+
+            graphics.setFill(fill);
+            graphics.fillRect(0.0, -halfWidth, shape.getLength(), halfWidth * 2.0);
+            graphics.setStroke(edge);
+            graphics.strokeRect(0.0, -halfWidth, shape.getLength(), halfWidth * 2.0);
+
+            if(showsProgress())
+            {
+                graphics.setFill(TELEGRAPH_PROGRESS);
+                graphics.fillRect(0.0, -halfWidth, shape.getLength() * progress, halfWidth * 2.0);
+            }
+
+            graphics.restore();
+        }
+
+        private boolean showsProgress()
+        {
+            return progress > 0.0;
+        }
+
+        // a ring is an outer circle with an inner circle cut out of it
+        private void fillRing(final Vector2 center,
+                              final double  inner,
+                              final double  outer)
+        {
+            graphics.setFillRule(FillRule.EVEN_ODD);
+            graphics.beginPath();
+            graphics.arc(center.getX(), center.getY(), outer, outer, 0.0, FULL_CIRCLE_DEGREES);
+            graphics.closePath();
+            graphics.moveTo(center.getX() + inner, center.getY());
+            graphics.arc(center.getX(), center.getY(), inner, inner, 0.0, FULL_CIRCLE_DEGREES);
+            graphics.closePath();
+            graphics.fill();
+            graphics.setFillRule(FillRule.NON_ZERO);
+        }
+
+        private void fillCone(final ConeShape shape,
+                              final double    range)
+        {
+            graphics.fillArc(shape.getOrigin().getX() - range, shape.getOrigin().getY() - range,
+                             range * 2.0, range * 2.0,
+                             arcStart(shape), arcExtent(shape), ArcType.ROUND);
+        }
+
+        private void strokeCone(final ConeShape shape)
+        {
+            final double range;
+
+            range = shape.getRange();
+
+            graphics.strokeArc(shape.getOrigin().getX() - range, shape.getOrigin().getY() - range,
+                               range * 2.0, range * 2.0,
+                               arcStart(shape), arcExtent(shape), ArcType.ROUND);
+        }
+
+        /*
+         * JavaFX measures arc angles in degrees, turning anticlockwise on
+         * screen, while the game's angles turn clockwise (y points down).
+         * So the game angle is negated, and the arc starts at the cone's
+         * clockwise-most edge.
+         */
+        private double arcStart(final ConeShape shape)
+        {
+            return -Math.toDegrees(shape.getDirection() + shape.getHalfAngle());
+        }
+
+        private double arcExtent(final ConeShape shape)
+        {
+            return Math.toDegrees(shape.getHalfAngle() * 2.0);
+        }
     }
 }

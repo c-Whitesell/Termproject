@@ -1,0 +1,305 @@
+import javafx.scene.input.KeyCode;
+
+/**
+ * The character the player controls: walks with WASD, aims with the mouse,
+ * dodges with Space and uses abilities with 1-6.
+ *
+ * Nothing here locks movement: abilities can be used while walking or
+ * dodging, and dodging ignores the ability cooldowns.
+ *
+ * @author Connor Whitesell
+ * @version 1.0
+ */
+public class Player extends Combatant
+{
+    // Cooldown is used here as a general countdown timer: "ready" means
+    // the dash, the invulnerability or the shield has run out
+    private final AbilityBar abilities;
+    private final Cooldown   dodgeCooldown;
+    private final Cooldown   dashTimer;
+    private final Cooldown   invulnerableTimer;
+    private final Cooldown   shieldTimer;
+    private Vector2          aimDirection;
+    private Vector2          dodgeDirection;
+    private double           shield;
+
+    /**
+     * Builds a player at full health, aiming up.
+     *
+     * @param position  where the player starts
+     * @param abilities the equipped abilities
+     * @throws IllegalArgumentException if abilities is null
+     */
+    public Player(final Vector2    position,
+                  final AbilityBar abilities)
+    {
+        super(position, GameConfig.PLAYER_RADIUS, GameConfig.PLAYER_MAX_HEALTH);
+
+        if(abilities == null)
+        {
+            throw new IllegalArgumentException("The ability bar must not be null");
+        }
+
+        this.abilities         = abilities;
+        this.dodgeCooldown     = new Cooldown(GameConfig.DODGE_COOLDOWN_SECONDS);
+        this.dashTimer         = new Cooldown(GameConfig.DODGE_SECONDS);
+        this.invulnerableTimer = new Cooldown(GameConfig.DODGE_INVULNERABLE_SECONDS);
+        this.shieldTimer       = new Cooldown(0.0);
+        this.aimDirection      = new Vector2(0.0, -1.0);
+        this.dodgeDirection    = Vector2.ZERO;
+        this.shield            = 0.0;
+    }
+
+    /**
+     * Moves the player forward by one update: timers, aiming, dodging,
+     * abilities and movement, in that order.
+     *
+     * @param seconds the length of the update
+     * @param input   what the player is pressing
+     * @param world   the current encounter
+     */
+    public void update(final double     seconds,
+                       final InputState input,
+                       final GameWorld  world)
+    {
+        final Vector2 moveDirection;
+
+        updateTimers(seconds);
+        updateAim(input.getMousePosition());
+
+        moveDirection = readMoveDirection(input);
+
+        if(input.wasPressed(Controls.DODGE))
+        {
+            tryDodge(moveDirection);
+        }
+
+        for(int slot = 0; slot < AbilityBar.NUM_SLOTS; slot++)
+        {
+            if(input.wasPressed(Controls.getAbilityKey(slot)))
+            {
+                abilities.tryActivate(slot, world, this);
+            }
+        }
+
+        abilities.update(seconds, world, this);
+        move(seconds, moveDirection, world);
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * Does nothing while the player is invulnerable from a dodge. Otherwise
+     * the shield soaks up damage before health does.
+     */
+    @Override
+    public double takeDamage(final double amount)
+    {
+        final double absorbed;
+
+        if(isInvulnerable())
+        {
+            return 0.0;
+        }
+
+        absorbed = Math.min(shield, amount);
+        shield  -= absorbed;
+
+        return super.takeDamage(amount - absorbed);
+    }
+
+    /**
+     * Gives the player a shield, replacing any weaker one.
+     *
+     * @param amount          how much damage it can absorb
+     * @param durationSeconds how long it lasts
+     */
+    public void addShield(final double amount,
+                          final double durationSeconds)
+    {
+        shield = Math.max(shield, amount);
+        shieldTimer.start(Math.max(shieldTimer.getRemaining(), durationSeconds));
+    }
+
+    /**
+     * @return true while a dodge protects the player from damage
+     */
+    public boolean isInvulnerable()
+    {
+        return !invulnerableTimer.isReady();
+    }
+
+    /**
+     * @return true during the dodge dash
+     */
+    public boolean isDodging()
+    {
+        return !dashTimer.isReady();
+    }
+
+    /**
+     * @return the direction from the player to the mouse, of length 1
+     */
+    public Vector2 getAimDirection()
+    {
+        return aimDirection;
+    }
+
+    /**
+     * @return the damage the shield can still absorb
+     */
+    public double getShield()
+    {
+        return shield;
+    }
+
+    /**
+     * @return the equipped abilities
+     */
+    public AbilityBar getAbilities()
+    {
+        return abilities;
+    }
+
+    /**
+     * @return the dodge cooldown
+     */
+    public Cooldown getDodgeCooldown()
+    {
+        return dodgeCooldown;
+    }
+
+    private void updateTimers(final double seconds)
+    {
+        dodgeCooldown.update(seconds);
+        dashTimer.update(seconds);
+        invulnerableTimer.update(seconds);
+        shieldTimer.update(seconds);
+
+        if(shieldTimer.isReady())
+        {
+            shield = 0.0;
+        }
+    }
+
+    // keeps the last aim if the mouse is exactly on the player
+    private void updateAim(final Vector2 mousePosition)
+    {
+        final Vector2 toMouse;
+
+        toMouse = mousePosition.subtract(getPosition());
+
+        if(toMouse.length() > 0.0)
+        {
+            aimDirection = toMouse.normalize();
+        }
+    }
+
+    // dodges the way the player is walking, or towards the mouse if standing still
+    private void tryDodge(final Vector2 moveDirection)
+    {
+        if(!dodgeCooldown.isReady())
+        {
+            return;
+        }
+
+        if(moveDirection.length() > 0.0)
+        {
+            dodgeDirection = moveDirection;
+        }
+        else
+        {
+            dodgeDirection = aimDirection;
+        }
+
+        dashTimer.start();
+        invulnerableTimer.start();
+        dodgeCooldown.start();
+    }
+
+    /*
+     * Walks (or dashes, during a dodge), then pushes the player out of the
+     * boss's hitbox and back inside the arena.
+     */
+    private void move(final double    seconds,
+                      final Vector2   moveDirection,
+                      final GameWorld world)
+    {
+        final Vector2 velocity;
+        final Vector2 moved;
+
+        if(isDodging())
+        {
+            velocity = dodgeDirection.multiply(GameConfig.DODGE_SPEED);
+        }
+        else
+        {
+            velocity = moveDirection.multiply(GameConfig.PLAYER_SPEED);
+        }
+
+        moved = pushOutOf(world.getBoss(), getPosition().add(velocity.multiply(seconds)));
+
+        setPosition(world.getArena().keepInside(moved, getRadius()));
+    }
+
+    private Vector2 pushOutOf(final Combatant other,
+                              final Vector2   position)
+    {
+        final Vector2 away;
+        final double  minimumDistance;
+
+        away            = position.subtract(other.getHitboxCenter());
+        minimumDistance = getRadius() + other.getRadius();
+
+        if(away.length() >= minimumDistance)
+        {
+            return position;
+        }
+
+        if(away.length() == 0.0)
+        {
+            // exactly on top: push straight down
+            return other.getHitboxCenter().add(0.0, minimumDistance);
+        }
+
+        return other.getHitboxCenter().add(away.normalize().multiply(minimumDistance));
+    }
+
+    /*
+     * Turns the held movement keys into a direction of length 1 (or zero).
+     * Normalizing stops diagonal movement from being faster than straight
+     * movement.
+     */
+    private static Vector2 readMoveDirection(final InputState input)
+    {
+        final double dx;
+        final double dy;
+
+        dx = axis(input, Controls.MOVE_RIGHT, Controls.MOVE_LEFT);
+        dy = axis(input, Controls.MOVE_DOWN, Controls.MOVE_UP);
+
+        return new Vector2(dx, dy).normalize();
+    }
+
+    // +1 if only the positive key is held, -1 if only the negative one, else 0
+    private static double axis(final InputState input,
+                               final KeyCode    positive,
+                               final KeyCode    negative)
+    {
+        double value;
+
+        value = 0.0;
+
+        if(input.isHeld(positive))
+        {
+            value++;
+        }
+
+        if(input.isHeld(negative))
+        {
+            value--;
+        }
+
+        return value;
+    }
+}

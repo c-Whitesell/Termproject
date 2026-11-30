@@ -56,14 +56,75 @@ public final class GameConfig
     public static final double ARENA_CENTER_Y = VIRTUAL_HEIGHT / 2.0;
 
     /**
-     * Movement speed of the test marker, in virtual pixels per second.
+     * Player walking speed, in virtual pixels per second.
      */
-    public static final double MARKER_SPEED = 260.0;
+    public static final double PLAYER_SPEED = 240.0;
 
     /**
-     * Radius of the test marker's body.
+     * Radius of the player's hitbox.
      */
-    public static final double MARKER_RADIUS = 12.0;
+    public static final double PLAYER_RADIUS = 12.0;
+
+    /**
+     * The player's starting maximum health.
+     */
+    public static final double PLAYER_MAX_HEALTH = 100.0;
+
+    /**
+     * How far below the arena centre the player starts.
+     */
+    public static final double PLAYER_START_OFFSET = 200.0;
+
+    /**
+     * Speed of the dodge dash, in virtual pixels per second.
+     */
+    public static final double DODGE_SPEED = 760.0;
+
+    /**
+     * How long the dodge dash lasts.
+     */
+    public static final double DODGE_SECONDS = 0.16;
+
+    /**
+     * How long the player cannot be hurt after starting a dodge. A little
+     * longer than the dash itself, so dodging "through" an attack feels fair.
+     */
+    public static final double DODGE_INVULNERABLE_SECONDS = 0.3;
+
+    /**
+     * Time between dodges.
+     */
+    public static final double DODGE_COOLDOWN_SECONDS = 1.0;
+
+    /**
+     * Length of the global cooldown shared by GCD abilities.
+     */
+    public static final double GCD_SECONDS = 1.2;
+
+    /**
+     * How early a GCD ability can be pressed and still be queued.
+     */
+    public static final double GCD_QUEUE_WINDOW_SECONDS = 0.3;
+
+    /**
+     * Radius of the test boss's hitbox.
+     */
+    public static final double BOSS_HITBOX_RADIUS = 48.0;
+
+    /**
+     * Radius of the test boss's body as drawn; a little bigger than its hitbox.
+     */
+    public static final double BOSS_VISUAL_RADIUS = 60.0;
+
+    /**
+     * The test boss's maximum health.
+     */
+    public static final double BOSS_MAX_HEALTH = 2500.0;
+
+    /**
+     * How long the boss waits before its first attack.
+     */
+    public static final double BOSS_OPENING_DELAY = 2.0;
 
     /**
      * Smallest window width allowed.

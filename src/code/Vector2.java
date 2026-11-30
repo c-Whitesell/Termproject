@@ -118,6 +118,59 @@ public final class Vector2
         return new Vector2(x / length, y / length);
     }
 
+    /**
+     * @param other another vector
+     * @return the dot product; tells how far this vector reaches along the
+     *         other one when the other one has length 1
+     */
+    public double dot(final Vector2 other)
+    {
+        return x * other.x + y * other.y;
+    }
+
+    /**
+     * @param other another vector
+     * @return the 2D cross product; when the other vector has length 1, its
+     *         size is how far this vector is to the side of the other one
+     */
+    public double cross(final Vector2 other)
+    {
+        return x * other.y - y * other.x;
+    }
+
+    /**
+     * @return the direction of this vector in radians, measured from the
+     *         right; positive angles turn clockwise on screen (y points down)
+     */
+    public double angle()
+    {
+        return Math.atan2(y, x);
+    }
+
+    /**
+     * @param radians the angle to turn by; positive turns clockwise on screen
+     * @return this vector turned by the angle
+     */
+    public Vector2 rotate(final double radians)
+    {
+        final double cos;
+        final double sin;
+
+        cos = Math.cos(radians);
+        sin = Math.sin(radians);
+
+        return new Vector2(x * cos - y * sin, x * sin + y * cos);
+    }
+
+    /**
+     * @param radians a direction, measured as in angle()
+     * @return a vector of length 1 pointing that way
+     */
+    public static Vector2 fromAngle(final double radians)
+    {
+        return new Vector2(Math.cos(radians), Math.sin(radians));
+    }
+
     @Override
     public String toString()
     {

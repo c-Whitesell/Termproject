@@ -1,0 +1,89 @@
+/**
+ * A shot fired by the player that flies in a straight line and damages the
+ * boss on contact.
+ *
+ * @author Connor Whitesell
+ * @version 1.0
+ */
+public class Projectile
+{
+    private final Vector2 velocity;
+    private final double  radius;
+    private final double  damage;
+    private Vector2       position;
+    private double        secondsLeft;
+
+    /**
+     * Builds a projectile.
+     *
+     * @param position    where it starts
+     * @param velocity    its speed and direction, in virtual pixels per second
+     * @param radius      the radius of its body
+     * @param damage      the damage it does on contact
+     * @param lifeSeconds how long it flies before disappearing
+     */
+    public Projectile(final Vector2 position,
+                      final Vector2 velocity,
+                      final double  radius,
+                      final double  damage,
+                      final double  lifeSeconds)
+    {
+        this.position    = position;
+        this.velocity    = velocity;
+        this.radius      = radius;
+        this.damage      = damage;
+        this.secondsLeft = lifeSeconds;
+    }
+
+    /**
+     * Moves the projectile.
+     *
+     * @param seconds the time that has passed
+     */
+    public void update(final double seconds)
+    {
+        position     = position.add(velocity.multiply(seconds));
+        secondsLeft -= seconds;
+    }
+
+    /**
+     * @param target the combatant to check
+     * @return true if the projectile is touching the target's hitbox
+     */
+    public boolean touches(final Combatant target)
+    {
+        return position.distanceTo(target.getHitboxCenter()) < radius + target.getRadius();
+    }
+
+    /**
+     * @return true when the projectile has flown for its whole life
+     */
+    public boolean isExpired()
+    {
+        return secondsLeft <= 0.0;
+    }
+
+    /**
+     * @return where the projectile is
+     */
+    public Vector2 getPosition()
+    {
+        return position;
+    }
+
+    /**
+     * @return the radius of its body
+     */
+    public double getRadius()
+    {
+        return radius;
+    }
+
+    /**
+     * @return the damage it does on contact
+     */
+    public double getDamage()
+    {
+        return damage;
+    }
+}
