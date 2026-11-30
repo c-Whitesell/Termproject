@@ -1,0 +1,103 @@
+applications.txt - where each COMP2522 lesson is used in MyGame (Boss Rush).
+All files are in src/code unless another folder is given.
+
+lesson 1:   initializers (static initializer block)
+                - FxToolkit.java line 25 (sets up the lock shared by the menu and JavaFX threads)
+            overloading
+                - Vector2.java line 52 and Vector2.java line 62 (add a vector, or add x and y)
+                - Cooldown.java line 37 and Cooldown.java line 49 (start at the normal or a custom length)
+                - RunState.java line 46 and RunState.java line 63 (standard or chosen starting loadout)
+
+lesson 2:   inheritance
+                - CircularArena.java line 7
+                - Player.java line 13 and Boss.java line 29
+                - GameLoop.java line 21 (extends a JavaFX class)
+                - MainMenuScreen.java line 11 (and every other menu screen)
+            exceptions
+                - BossDataException.java line 9 (my own checked exception)
+                - BossLoader.java line 79 (throws it with the file and line of the mistake)
+                - GameWindow.java line 141 (caught: a broken boss file falls back to the Training Sentinel)
+                - SaveFile.java line 75 (multi-catch: a damaged save is backed up, not a crash)
+                - CircularArena.java line 25 (argument checking)
+
+lesson 3:   overriding
+                - Player.java line 115 overrides Combatant.java line 50 (dodge, damage reduction and shield first)
+                - Boss.java line 138 (no damage between phases)
+                - GameLoop.java line 61 (AnimationTimer's frame method)
+            substitution
+                - Boss.java line 249 (an AttackStep, MoveStep or WaitStep is run as a ScriptStep)
+                - ActiveAttack.java line 85 (circles, donuts, cones and lines used as AttackShape)
+                - Player.java line 318 (the boss passed as a Combatant)
+                - IntermissionScreen.java line 156 (every kind of reward shown as a Reward)
+
+lesson 4:   abstract methods
+                - Ability.java line 85 and Ability.java line 92
+                - AttackShape.java line 23
+                - MenuScreen.java line 74
+            abstract classes
+                - Arena.java line 11
+                - Combatant.java line 8
+                - Reward.java line 10
+                - ScriptStep.java line 9
+
+lesson 5:   collections
+                - StatusEffects.java line 26 (Map: one effect of each kind)
+                - InputState.java line 34 (Set of keys held down)
+                - GameWorld.java line 90 (Lists of attacks, projectiles, effects)
+                - BossLoader.java line 113 (Map of attack ids to attacks)
+            iterator
+                - GameWorld.java line 368 (removes attacks that have landed while looping)
+                - GameWorld.java line 395 (removes projectiles that hit or expired)
+
+lesson 6:   lambda expressions
+                - ShapeFactories.java line 26 (attack shapes are lambdas)
+                - PassiveLibrary.java line 59 (what a passive does is a lambda)
+                - GameWindow.java line 101 (event listeners)
+            method references
+                - GameWorld.java line 421
+                - GameSession.java line 453 (the run builds the player for each fight)
+                - BossLoader.java line 158
+            nested classes
+                - Renderer.java line 517 (inner class)
+                - CombatHud.java line 449 (static nested class)
+                - BossLoader.java line 547
+                - FloatingText.java line 13 (nested enum)
+
+lesson 8:   scanner
+                - BossLoader.java line 82 (boss files are read with a Scanner)
+                - SpriteLoader.java line 90 (pixel-art sprites are read with a Scanner)
+            file
+                - SaveFile.java line 90 (writes a temp file, then replaces the save)
+                - SaveFile.java line 73 (reads the save)
+                - SoundEffects.java line 123 (writes the generated sounds as WAV files)
+                - src/resources/bosses/*.txt and src/resources/sprites/*.txt (the data files)
+            streams and filters
+                - Boss.java line 308 (never the same attack twice in a row)
+                - GameSession.java line 403 (only unlocked abilities)
+                - RewardGenerator.java line 108 (filter + map + forEach)
+                - CombatHud.java line 232 (map + joining for the cast bar)
+
+lesson 9:   GUI
+                - GameWindow.java line 37 (JavaFX window, scaled canvas, letterboxing, fullscreen)
+                - CombatHud.java line 27 (health bars, hotbar, cast bar built from JavaFX nodes)
+                - PreparationScreen.java line 18 (ComboBoxes; also the other menu screens)
+                - Renderer.java line 173 (Canvas drawing)
+
+lesson 10:  unit tests
+                - src/test: 17 JUnit 5 test classes for MyGame:
+                - AbilityBarTest.java, AttackShapeTest.java, BossLoaderTest.java
+                - BossPhaseTest.java, CircularArenaTest.java, CombatTest.java
+                - CooldownTest.java, DamagePipelineTest.java, FixedTimestepTest.java
+                - InputStateTest.java, MilestoneTest.java, PreparationAndSettingsTest.java
+                - RewardGeneratorTest.java, RunStateTest.java, SaveFileTest.java
+                - StatusEffectsTest.java, Vector2Test.java
+
+lesson 11:  design pattern: Visitor
+                - ShapeVisitor.java line 12; shapes call it in CircleShape.java line 41; Renderer.java line 517 draws each kind of shape
+            design pattern: Template Method
+                - MenuScreen.java line 41 (show() always calls the screen's refresh() first)
+
+lesson 12:  concurrency
+                - FxToolkit.java line 46 (the terminal menu thread opens a window on the JavaFX thread)
+                - FxToolkit.java line 124 and FxToolkit.java line 140 (synchronized wait/notify until the window closes)
+                - FxToolkit.java line 65 (Platform.runLater hands work to the JavaFX thread)
