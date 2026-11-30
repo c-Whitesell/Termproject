@@ -84,6 +84,14 @@ public class Projectile
     }
 
     /**
+     * @return its speed and direction, in virtual pixels per second
+     */
+    public Vector2 getVelocity()
+    {
+        return velocity;
+    }
+
+    /**
      * @return the ability that fired it
      */
     public Ability getSource()

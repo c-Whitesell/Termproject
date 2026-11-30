@@ -18,16 +18,17 @@ lesson 2:   inheritance
                 - BossLoader.java line 79 (throws it with the file and line of the mistake)
                 - GameWindow.java line 141 (caught: a broken boss file falls back to the Training Sentinel)
                 - SaveFile.java line 75 (multi-catch: a damaged save is backed up, not a crash)
+                - SoundEffects.java line 82 (no sound device: the game carries on silently)
                 - CircularArena.java line 25 (argument checking)
 
 lesson 3:   overriding
-                - Player.java line 115 overrides Combatant.java line 50 (dodge, damage reduction and shield first)
+                - Player.java line 115 overrides Combatant.java line 81 (dodge, damage reduction and shield first)
                 - Boss.java line 138 (no damage between phases)
                 - GameLoop.java line 61 (AnimationTimer's frame method)
             substitution
                 - Boss.java line 249 (an AttackStep, MoveStep or WaitStep is run as a ScriptStep)
                 - ActiveAttack.java line 85 (circles, donuts, cones and lines used as AttackShape)
-                - Player.java line 318 (the boss passed as a Combatant)
+                - Player.java line 326 (the boss passed as a Combatant)
                 - IntermissionScreen.java line 156 (every kind of reward shown as a Reward)
 
 lesson 4:   abstract methods
@@ -54,11 +55,11 @@ lesson 6:   lambda expressions
                 - PassiveLibrary.java line 59 (what a passive does is a lambda)
                 - GameWindow.java line 101 (event listeners)
             method references
-                - GameWorld.java line 421
-                - GameSession.java line 453 (the run builds the player for each fight)
+                - GameWorld.java line 424
+                - GameSession.java line 463 (the run builds the player for each fight)
                 - BossLoader.java line 158
             nested classes
-                - Renderer.java line 517 (inner class)
+                - Renderer.java line 736 and Renderer.java line 908 (inner classes)
                 - CombatHud.java line 449 (static nested class)
                 - BossLoader.java line 547
                 - FloatingText.java line 13 (nested enum)
@@ -69,11 +70,11 @@ lesson 8:   scanner
             file
                 - SaveFile.java line 90 (writes a temp file, then replaces the save)
                 - SaveFile.java line 73 (reads the save)
-                - SoundEffects.java line 123 (writes the generated sounds as WAV files)
+                - BossLoader.java line 79 (opens a boss file)
                 - src/resources/bosses/*.txt and src/resources/sprites/*.txt (the data files)
             streams and filters
                 - Boss.java line 308 (never the same attack twice in a row)
-                - GameSession.java line 403 (only unlocked abilities)
+                - GameSession.java line 413 (only unlocked abilities)
                 - RewardGenerator.java line 108 (filter + map + forEach)
                 - CombatHud.java line 232 (map + joining for the cast bar)
 
@@ -81,7 +82,7 @@ lesson 9:   GUI
                 - GameWindow.java line 37 (JavaFX window, scaled canvas, letterboxing, fullscreen)
                 - CombatHud.java line 27 (health bars, hotbar, cast bar built from JavaFX nodes)
                 - PreparationScreen.java line 18 (ComboBoxes; also the other menu screens)
-                - Renderer.java line 173 (Canvas drawing)
+                - Renderer.java line 232 and ArenaPainter.java line 27 (Canvas drawing, gradients, generated pixel-art floor)
 
 lesson 10:  unit tests
                 - src/test: 17 JUnit 5 test classes for MyGame:
@@ -93,7 +94,7 @@ lesson 10:  unit tests
                 - StatusEffectsTest.java, Vector2Test.java
 
 lesson 11:  design pattern: Visitor
-                - ShapeVisitor.java line 12; shapes call it in CircleShape.java line 41; Renderer.java line 517 draws each kind of shape
+                - ShapeVisitor.java line 12; shapes call it in CircleShape.java line 41; two visitors draw the same shapes in different ways: Renderer.java line 736 (telegraphs) and Renderer.java line 908 (impacts)
             design pattern: Template Method
                 - MenuScreen.java line 41 (show() always calls the screen's refresh() first)
 

@@ -7,10 +7,14 @@
  */
 public abstract class Combatant
 {
+    // how long the white flash lasts after being hit
+    private static final double HIT_FLASH_SECONDS = 0.12;
+
     private final Health        health;
     private final StatusEffects statusEffects;
     private final double        radius;
     private Vector2             position;
+    private double              hitFlashSecondsLeft;
 
     /**
      * Builds a combatant at full health.
@@ -34,10 +38,37 @@ public abstract class Combatant
             throw new IllegalArgumentException("The radius must be positive");
         }
 
-        this.position      = position;
-        this.radius        = radius;
-        this.health        = new Health(maxHealth);
-        this.statusEffects = new StatusEffects();
+        this.position            = position;
+        this.radius              = radius;
+        this.health              = new Health(maxHealth);
+        this.statusEffects       = new StatusEffects();
+        this.hitFlashSecondsLeft = 0.0;
+    }
+
+    /**
+     * Starts the short white flash that shows a hit landed. Only for show.
+     */
+    public void flashHit()
+    {
+        hitFlashSecondsLeft = HIT_FLASH_SECONDS;
+    }
+
+    /**
+     * Fades the hit flash.
+     *
+     * @param seconds the time that has passed
+     */
+    public void updateHitFlash(final double seconds)
+    {
+        hitFlashSecondsLeft = Math.max(0.0, hitFlashSecondsLeft - seconds);
+    }
+
+    /**
+     * @return how strong the hit flash is, from 1.0 (just hit) to 0.0 (none)
+     */
+    public double getHitFlash()
+    {
+        return hitFlashSecondsLeft / HIT_FLASH_SECONDS;
     }
 
     /**

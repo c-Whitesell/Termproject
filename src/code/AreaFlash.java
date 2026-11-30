@@ -10,7 +10,7 @@ import java.util.List;
  */
 public class AreaFlash
 {
-    private static final double DURATION_SECONDS = 0.25;
+    private static final double DURATION_SECONDS = 0.4;
 
     private final List<AttackShape> shapes;
     private final boolean           friendly;

@@ -417,6 +417,9 @@ public class GameWorld
 
     private void updateEffects(final double seconds)
     {
+        player.updateHitFlash(seconds);
+        boss.updateHitFlash(seconds);
+
         flashes.forEach(flash -> flash.update(seconds));
         flashes.removeIf(AreaFlash::isExpired);
 
@@ -502,6 +505,7 @@ public class GameWorld
         }
 
         recordEvent(GameEvent.BOSS_HIT);
+        boss.flashHit();
 
         if(critical)
         {
@@ -595,6 +599,7 @@ public class GameWorld
         }
 
         damageTaken += player.takeLethalHit();
+        player.flashHit();
         addText(player.getPosition(), "LETHAL", FloatingText.Kind.PLAYER_DAMAGE);
         recordEvent(GameEvent.PLAYER_HIT);
 
@@ -623,6 +628,7 @@ public class GameWorld
         if(lost > 0.0)
         {
             addText(player.getPosition(), "-" + formatNumber(lost), FloatingText.Kind.PLAYER_DAMAGE);
+            player.flashHit();
         }
 
         recordEvent(GameEvent.PLAYER_HIT);

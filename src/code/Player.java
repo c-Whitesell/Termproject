@@ -198,6 +198,14 @@ public class Player extends Combatant
     }
 
     /**
+     * @return the direction of the current (or last) dodge, of length 1
+     */
+    public Vector2 getDodgeDirection()
+    {
+        return dodgeDirection;
+    }
+
+    /**
      * @return the direction from the player to the mouse, of length 1
      */
     public Vector2 getAimDirection()

@@ -1,4 +1,5 @@
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Random;
@@ -60,6 +61,7 @@ public class GameSession
     private final RunSummaryScreen     summary;
     private final List<MenuScreen>     menus;
     private final Pane                 uiRoot;
+    private final List<GameEvent>      visualEvents;
     private RunState                   run;
     private GameWorld                  world;
     private Screen                     screen;
@@ -110,6 +112,7 @@ public class GameSession
         this.summary       = new RunSummaryScreen(this);
         this.menus         = List.of(mainMenu, preparation, unlocks, settings, pause, intermission, summary);
         this.uiRoot        = new Pane(hud.getNode());
+        this.visualEvents  = new ArrayList<>();
         this.paused        = false;
 
         for(final MenuScreen menu : menus)
@@ -351,6 +354,13 @@ public class GameSession
     {
         renderer.setShowTexts(save.isShowDamageNumbers());
 
+        for(final GameEvent event : visualEvents)
+        {
+            renderer.react(event);
+        }
+
+        visualEvents.clear();
+
         if(world == null)
         {
             renderer.renderEmptyArena(arena);
@@ -467,8 +477,8 @@ public class GameSession
         }
     }
 
-    // each kind of event makes its sound at most once per update, so a burst
-    // of projectiles does not stack up into one loud noise
+    // each kind of event makes its sound (and visual reaction) at most once
+    // per update, so a burst of projectiles does not stack up
     private void playSounds()
     {
         final Set<GameEvent> played;
@@ -480,6 +490,7 @@ public class GameSession
             if(played.add(event))
             {
                 sounds.play(event);
+                visualEvents.add(event);
             }
         }
     }
