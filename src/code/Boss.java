@@ -8,8 +8,12 @@ import java.util.stream.Collectors;
  * The boss works through its phases as it loses health. When its health
  * falls to the next phase's threshold, it pauses for a short transition,
  * during which it cannot be damaged, and then uses that phase's attacks.
- * In each phase it either uses one attack (never the same one twice in a
- * row) or, sometimes, a combo of attacks at once.
+ * In a random phase it either uses one attack (never the same one twice in
+ * a row) or, sometimes, a combo of attacks at once. In a scripted phase it
+ * runs the phase's steps in order and loops, so the phase is learnable.
+ *
+ * A boss can walk to a spot (MoveStep). Attacks centred on the boss then
+ * come from wherever it is standing.
  *
  * Four ideas are kept apart, so that big or odd-shaped bosses can be added
  * later:
@@ -30,8 +34,10 @@ public class Boss extends Combatant
     private final BossDefinition definition;
     private final Cooldown       transitionTimer;
     private int                  phaseIndex;
+    private int                  scriptIndex;
     private double               secondsUntilNextAttack;
     private AttackDefinition     lastAttack;
+    private Vector2              moveTarget;
 
     /**
      * Builds a boss at full health, in its first phase.
@@ -47,8 +53,10 @@ public class Boss extends Combatant
         this.definition             = definition;
         this.transitionTimer        = new Cooldown(GameConfig.PHASE_TRANSITION_SECONDS);
         this.phaseIndex             = 0;
+        this.scriptIndex            = 0;
         this.secondsUntilNextAttack = definition.getOpeningDelay();
         this.lastAttack             = null;
+        this.moveTarget             = null;
     }
 
     /**
@@ -62,6 +70,8 @@ public class Boss extends Combatant
     public void update(final double    seconds,
                        final GameWorld world)
     {
+        walk(seconds);
+
         if(isTransitioning())
         {
             transitionTimer.update(seconds);
@@ -78,7 +88,8 @@ public class Boss extends Combatant
         {
             phaseIndex++;
             transitionTimer.start();
-            lastAttack = null;
+            lastAttack  = null;
+            scriptIndex = 0;
             return;
         }
 
@@ -86,8 +97,36 @@ public class Boss extends Combatant
 
         if(secondsUntilNextAttack <= 0.0)
         {
-            startNextAttacks(world);
+            if(getCurrentPhase().isScripted())
+            {
+                runNextScriptStep(world);
+            }
+            else
+            {
+                startNextAttacks(world);
+            }
         }
+    }
+
+    /**
+     * Starts walking towards a spot.
+     *
+     * @param target where to go
+     * @return how many seconds the walk will take
+     */
+    public double moveTo(final Vector2 target)
+    {
+        moveTarget = target;
+
+        return getPosition().distanceTo(target) / definition.getMoveSpeed();
+    }
+
+    /**
+     * @return true while the boss is walking somewhere
+     */
+    public boolean isMoving()
+    {
+        return moveTarget != null;
     }
 
     /**
@@ -176,6 +215,44 @@ public class Boss extends Combatant
     public double getVisualRadius()
     {
         return definition.getVisualRadius();
+    }
+
+    // steps towards the move target, stopping exactly on it
+    private void walk(final double seconds)
+    {
+        final Vector2 toTarget;
+        final double  step;
+
+        if(moveTarget == null)
+        {
+            return;
+        }
+
+        toTarget = moveTarget.subtract(getPosition());
+        step     = definition.getMoveSpeed() * seconds;
+
+        if(toTarget.length() <= step)
+        {
+            setPosition(moveTarget);
+            moveTarget = null;
+        }
+        else
+        {
+            setPosition(getPosition().add(toTarget.normalize().multiply(step)));
+        }
+    }
+
+    // runs the next step of a scripted phase, going back to the top at the end
+    private void runNextScriptStep(final GameWorld world)
+    {
+        final List<ScriptStep> script;
+        final ScriptStep       step;
+
+        script      = getCurrentPhase().getScript();
+        step        = script.get(scriptIndex);
+        scriptIndex = (scriptIndex + 1) % script.size();
+
+        secondsUntilNextAttack = step.begin(this, world);
     }
 
     private boolean hasReachedNextPhase()

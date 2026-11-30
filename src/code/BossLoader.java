@@ -20,14 +20,23 @@ import java.util.Set;
  * ignored (only whole lines, so colours such as #8a3324 still work).
  * <pre>
  * [boss]              name, health, hitbox, size, opening, color (optional),
- *                     description (optional)
+ *                     description (optional), milestone (optional yes/no),
+ *                     speed (optional, for scripted moves)
  * [phase]             name, health (share of max health at which it starts),
- *                     attacks (comma separated), pace (optional),
+ *                     attacks (comma separated) and/or script, pace (optional),
  *                     combos (optional, e.g. "a + b | c + d"), combo chance (optional)
- * [attack some_id]    name, shape, targeting, damage, windup, recovery, effect (optional)
+ * [attack some_id]    name, shape, targeting, damage, windup, recovery,
+ *                     effect (optional), lethal (optional yes/no)
+ * </pre>
+ * A script is a comma-separated list of steps, run in order and repeated:
+ * <pre>
+ *   a + b      start attacks a and b together
+ *   move X Y   walk to X, Y (relative to the arena centre; Y grows downwards)
+ *   wait S     do nothing for S seconds
  * </pre>
  * Shapes:    circle R | self_circle R | donut INNER OUTER | cone HALF_ANGLE RANGE |
- *            line LENGTH HALF_WIDTH | spokes COUNT LENGTH HALF_WIDTH | scatter COUNT R
+ *            line LENGTH HALF_WIDTH | spokes COUNT LENGTH HALF_WIDTH [ANGLE] |
+ *            ring_circles COUNT DISTANCE R | scatter COUNT R
  * Targeting: snapshot | track LOCK_SECONDS | fixed
  * Effects:   burn DAMAGE_PER_SECOND SECONDS | vulnerable SHARE SECONDS | slow SHARE SECONDS
  *
@@ -46,6 +55,10 @@ public final class BossLoader
     private static final String PHASE_SECTION    = "phase";
     private static final String ATTACK_SECTION   = "attack";
     private static final String DEFAULT_COLOR    = "#7a3b55";
+    private static final String YES              = "yes";
+    private static final String NO               = "no";
+    private static final String MOVE_STEP        = "move";
+    private static final String WAIT_STEP        = "wait";
     private static final String COLOR_PATTERN    = "#[0-9a-fA-F]{6}";
     private static final double DEFAULT_PACE     = 1.0;
     private static final double NO_COMBOS        = 0.0;
@@ -192,8 +205,8 @@ public final class BossLoader
     private static BossDefinition buildBoss(final Section         section,
                                             final List<BossPhase> phases) throws BossDataException
     {
-        final BossDefinition boss;
         final String         color;
+        BossDefinition       boss;
 
         color = section.optionalText("color", DEFAULT_COLOR);
 
@@ -218,6 +231,13 @@ public final class BossLoader
             throw section.error(e.getMessage());
         }
 
+        boss = boss.withMilestone(section.yesNo("milestone"));
+
+        if(section.has("speed"))
+        {
+            boss = boss.withMoveSpeed(section.number("speed"));
+        }
+
         section.checkAllKeysUsed();
 
         return boss;
@@ -229,11 +249,27 @@ public final class BossLoader
         final double                       pace;
         final List<AttackDefinition>       phaseAttacks;
         final List<List<AttackDefinition>> combos;
+        final List<ScriptStep>             script;
         final BossPhase                    phase;
 
         pace         = section.optionalNumber("pace", DEFAULT_PACE);
-        phaseAttacks = lookUpAttacks(section, section.text("attacks").split(LIST_SEPARATOR), attacks, pace);
+        phaseAttacks = new ArrayList<>();
         combos       = new ArrayList<>();
+        script       = new ArrayList<>();
+
+        if(section.has("attacks"))
+        {
+            phaseAttacks.addAll(lookUpAttacks(section, section.text("attacks").split(LIST_SEPARATOR),
+                                              attacks, pace));
+        }
+
+        if(section.has("script"))
+        {
+            for(final String step : section.text("script").split(LIST_SEPARATOR))
+            {
+                script.add(parseStep(section, step.trim(), attacks, pace));
+            }
+        }
 
         if(section.has("combos"))
         {
@@ -249,7 +285,8 @@ public final class BossLoader
                                   section.number("health"),
                                   phaseAttacks,
                                   combos,
-                                  section.optionalNumber("combo chance", NO_COMBOS));
+                                  section.optionalNumber("combo chance", NO_COMBOS),
+                                  script);
         }
         catch(final IllegalArgumentException e)
         {
@@ -259,6 +296,38 @@ public final class BossLoader
         section.checkAllKeysUsed();
 
         return phase;
+    }
+
+    // one script step: "move X Y", "wait S", or attacks joined by "+"
+    private static ScriptStep parseStep(final Section                       section,
+                                        final String                        step,
+                                        final Map<String, AttackDefinition> attacks,
+                                        final double                        pace) throws BossDataException
+    {
+        final String[] parts;
+
+        parts = step.split(WHITESPACE);
+
+        try
+        {
+            if(parts[0].equals(MOVE_STEP))
+            {
+                section.expectCount(parts, 3, "move X Y");
+                return new MoveStep(new Vector2(section.parse(parts[1]), section.parse(parts[2])));
+            }
+
+            if(parts[0].equals(WAIT_STEP))
+            {
+                section.expectCount(parts, 2, "wait SECONDS");
+                return new WaitStep(section.parse(parts[1]) * pace);
+            }
+        }
+        catch(final IllegalArgumentException e)
+        {
+            throw section.error("bad script step \"" + step + "\": " + e.getMessage());
+        }
+
+        return new AttackStep(lookUpAttacks(section, step.split(GROUP_SEPARATOR), attacks, pace));
     }
 
     private static List<AttackDefinition> lookUpAttacks(final Section                       section,
@@ -299,9 +368,9 @@ public final class BossLoader
     {
         final String[]         targeting;
         final ShapeFactory     shapes;
-        final AttackDefinition attack;
         final Targeting        type;
         final double           lockSeconds;
+        AttackDefinition       attack;
 
         shapes    = parseShape(section, arena);
         targeting = section.text("targeting").split(WHITESPACE);
@@ -344,6 +413,11 @@ public final class BossLoader
             throw section.error(e.getMessage());
         }
 
+        if(section.yesNo("lethal"))
+        {
+            attack = attack.asLethal();
+        }
+
         section.checkAllKeysUsed();
 
         return attack;
@@ -370,10 +444,14 @@ public final class BossLoader
                 break;
 
             case "spokes":
-                section.expectCount(parts, 4, "shape: spokes COUNT LENGTH HALF_WIDTH");
-                factory = ShapeFactories.spokes((int) section.parse(parts[1]),
-                                                section.parse(parts[2]),
-                                                section.parse(parts[3]));
+                factory = parseSpokes(section, parts);
+                break;
+
+            case "ring_circles":
+                section.expectCount(parts, 4, "shape: ring_circles COUNT DISTANCE RADIUS");
+                factory = ShapeFactories.ringOfCircles((int) section.parse(parts[1]),
+                                                       section.parse(parts[2]),
+                                                       section.parse(parts[3]));
                 break;
 
             case "donut":
@@ -397,7 +475,8 @@ public final class BossLoader
                 break;
 
             default:
-                throw section.error("shape must be circle, self_circle, donut, cone, line, spokes or scatter");
+                throw section.error("shape must be circle, self_circle, donut, cone, line, " +
+                                    "spokes, ring_circles or scatter");
         }
 
         // build the shape once now, so bad sizes are reported while loading
@@ -412,6 +491,25 @@ public final class BossLoader
         }
 
         return factory;
+    }
+
+    // spokes at a random angle, or at a fixed angle if a fourth number is given
+    private static ShapeFactory parseSpokes(final Section  section,
+                                            final String[] parts) throws BossDataException
+    {
+        if(parts.length == 5)
+        {
+            return ShapeFactories.spokesAt((int) section.parse(parts[1]),
+                                           section.parse(parts[2]),
+                                           section.parse(parts[3]),
+                                           section.parse(parts[4]));
+        }
+
+        section.expectCount(parts, 4, "shape: spokes COUNT LENGTH HALF_WIDTH [ANGLE]");
+
+        return ShapeFactories.spokes((int) section.parse(parts[1]),
+                                     section.parse(parts[2]),
+                                     section.parse(parts[3]));
     }
 
     private static StatusEffect parseEffect(final Section section) throws BossDataException
@@ -546,6 +644,31 @@ public final class BossLoader
             {
                 throw error("\"" + text + "\" is not a number");
             }
+        }
+
+        // an optional yes/no key; missing means no
+        boolean yesNo(final String key) throws BossDataException
+        {
+            final String value;
+
+            if(!has(key))
+            {
+                return false;
+            }
+
+            value = text(key).toLowerCase();
+
+            if(value.equals(YES))
+            {
+                return true;
+            }
+
+            if(value.equals(NO))
+            {
+                return false;
+            }
+
+            throw error("\"" + key + "\" must be yes or no");
         }
 
         void expectCount(final String[] parts,

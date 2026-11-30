@@ -1,0 +1,131 @@
+# Astral Arbiter - the third boss and the gauntlet's milestone.
+#
+# Unlike the first two bosses, nothing here is random: both phases follow a
+# fixed script that repeats, so the fight is the same every attempt and can
+# be learned. The boss walks between set spots, and attacks centred on it
+# come from wherever it stands. Dying here restarts the fight instead of
+# ending the run.
+#
+# Attacks marked "lethal: yes" kill whatever the player's health, shield or
+# damage reduction; they are drawn in magenta instead of orange. Being
+# outside them, or dodging as they land, is the only answer.
+#
+# The format is explained in ember_warden.txt. Scripts:
+#   a + b      start attacks a and b together
+#   move X Y   walk to X, Y (relative to the arena centre; Y grows downwards)
+#   wait S     pause for S seconds
+
+[boss]
+name: Astral Arbiter
+description: MILESTONE - a scripted fight you can retry as often as you need. It walks between set spots. Magenta attacks are lethal: be outside them, or dodge as they land.
+health: 5200
+hitbox: 50
+size: 60
+opening: 2.5
+color: #6b3fa0
+speed: 200
+milestone: yes
+
+[phase]
+name: Verdict
+health: 1.0
+script: move 0 -150, judgment_ring, arbiter_lance, wait 0.6, move 0 0, cross_sentence + seeking_star, saltire, move 0 150, gravity_well + arbiter_lance, orbit_of_stars, move 0 0, wait 0.8
+
+[phase]
+name: Eclipse
+health: 0.5
+pace: 0.9
+script: move 0 0, total_eclipse, wait 0.5, saltire + seeking_star, move 160 0, solar_flare + judgment_ring, arbiter_lance, move -160 0, collapse, orbit_of_stars + arbiter_lance, move 0 0, cross_sentence, wait 0.8
+
+# Everything except the area next to the boss: get close.
+[attack judgment_ring]
+name: Judgment Ring
+shape: donut 110 700
+targeting: fixed
+damage: 30
+windup: 2.4
+recovery: 0.6
+
+# A big circle around the boss: get away.
+[attack gravity_well]
+name: Gravity Well
+shape: self_circle 180
+targeting: fixed
+damage: 32
+windup: 2.4
+recovery: 0.6
+
+# A long line from the boss to where the player stood: step aside.
+[attack arbiter_lance]
+name: Arbiter's Lance
+shape: line 650 34
+targeting: snapshot
+damage: 26
+windup: 1.4
+recovery: 0.4
+
+# A "+" through the boss: stand in a corner between the lines.
+[attack cross_sentence]
+name: Cross Sentence
+shape: spokes 4 700 34 0
+targeting: fixed
+damage: 30
+windup: 2.2
+recovery: 0.6
+
+# An "x" through the boss: the safe corners are now straight up, down, left and right.
+[attack saltire]
+name: Saltire
+shape: spokes 4 700 34 45
+targeting: fixed
+damage: 30
+windup: 2.2
+recovery: 0.6
+
+# Follows the player, then locks: move once it stops. Burns on hit.
+[attack seeking_star]
+name: Seeking Star
+shape: circle 75
+targeting: track 0.6
+damage: 22
+windup: 2.2
+recovery: 0.4
+effect: burn 4 4
+
+# Eight circles in a ring around the boss: stand close, far, or between them.
+[attack orbit_of_stars]
+name: Orbit of Stars
+shape: ring_circles 8 170 60
+targeting: fixed
+damage: 28
+windup: 2.4
+recovery: 0.6
+
+# A wide cone towards where the player stood.
+[attack solar_flare]
+name: Solar Flare
+shape: cone 50 400
+targeting: snapshot
+damage: 28
+windup: 1.8
+recovery: 0.6
+
+# LETHAL: everything except the area next to the boss.
+[attack total_eclipse]
+name: Total Eclipse
+shape: donut 120 700
+targeting: fixed
+damage: 0
+windup: 3.2
+recovery: 1.0
+lethal: yes
+
+# LETHAL: a huge circle around the boss.
+[attack collapse]
+name: Collapse
+shape: self_circle 220
+targeting: fixed
+damage: 0
+windup: 3.2
+recovery: 1.0
+lethal: yes

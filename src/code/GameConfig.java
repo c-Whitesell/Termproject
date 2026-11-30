@@ -143,7 +143,18 @@ public final class GameConfig
      */
     public static final List<String> GAUNTLET_FILES =
         List.of(FIRST_BOSS_FILE,
-                "src/resources/bosses/storm_herald.txt");
+                "src/resources/bosses/storm_herald.txt",
+                "src/resources/bosses/astral_arbiter.txt");
+
+    /**
+     * How fast bosses walk during scripted moves, unless their file says otherwise.
+     */
+    public static final double BOSS_MOVE_SPEED = 220.0;
+
+    /**
+     * Extra Embers for defeating a milestone boss.
+     */
+    public static final int MILESTONE_BONUS = 30;
 
     /**
      * The file that keeps progress between runs, relative to the project folder.

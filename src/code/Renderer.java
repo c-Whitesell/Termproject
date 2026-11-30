@@ -35,6 +35,9 @@ public class Renderer
     private static final Color  TELEGRAPH_FILL         = Color.web("#ff8a1f", 0.22);
     private static final Color  TELEGRAPH_EDGE         = Color.web("#ffb057", 0.9);
     private static final Color  TELEGRAPH_PROGRESS     = Color.web("#ff8a1f", 0.28);
+    private static final Color  LETHAL_FILL            = Color.web("#d1006b", 0.24);
+    private static final Color  LETHAL_EDGE            = Color.web("#ff4fa3", 0.95);
+    private static final Color  LETHAL_PROGRESS        = Color.web("#d1006b", 0.32);
     private static final Color  HOSTILE_FLASH          = Color.web("#ff4a2e");
     private static final Color  FRIENDLY_FLASH         = Color.web("#4fc3f7");
     private static final double HOSTILE_FLASH_OPACITY  = 0.55;
@@ -208,9 +211,19 @@ public class Renderer
         graphics.closePath();
         graphics.clip();
 
+        // lethal attacks get their own colour so they are recognised at a glance
         for(final ActiveAttack attack : world.getAttacks())
         {
-            painter.paint(attack.getShapes(), TELEGRAPH_FILL, TELEGRAPH_EDGE, attack.getProgress());
+            if(attack.getDefinition().isLethal())
+            {
+                painter.paint(attack.getShapes(), LETHAL_FILL, LETHAL_EDGE, LETHAL_PROGRESS,
+                              attack.getProgress());
+            }
+            else
+            {
+                painter.paint(attack.getShapes(), TELEGRAPH_FILL, TELEGRAPH_EDGE, TELEGRAPH_PROGRESS,
+                              attack.getProgress());
+            }
         }
 
         for(final AreaFlash flash : world.getFlashes())
@@ -226,7 +239,7 @@ public class Renderer
                 color = fade(HOSTILE_FLASH, HOSTILE_FLASH_OPACITY * flash.getStrength());
             }
 
-            painter.paint(flash.getShapes(), color, color, ShapePainter.NO_PROGRESS);
+            painter.paint(flash.getShapes(), color, color, color, ShapePainter.NO_PROGRESS);
         }
 
         graphics.restore();
@@ -433,23 +446,27 @@ public class Renderer
 
         private Color  fill;
         private Color  edge;
+        private Color  progressFill;
         private double progress;
 
         ShapePainter()
         {
-            fill     = Color.TRANSPARENT;
-            edge     = Color.TRANSPARENT;
-            progress = NO_PROGRESS;
+            fill         = Color.TRANSPARENT;
+            edge         = Color.TRANSPARENT;
+            progressFill = Color.TRANSPARENT;
+            progress     = NO_PROGRESS;
         }
 
         void paint(final List<AttackShape> shapes,
                    final Color             fill,
                    final Color             edge,
+                   final Color             progressFill,
                    final double            progress)
         {
-            this.fill     = fill;
-            this.edge     = edge;
-            this.progress = progress;
+            this.fill         = fill;
+            this.edge         = edge;
+            this.progressFill = progressFill;
+            this.progress     = progress;
 
             graphics.setLineWidth(TELEGRAPH_EDGE_WIDTH);
 
@@ -469,7 +486,7 @@ public class Renderer
 
             if(showsProgress())
             {
-                graphics.setFill(TELEGRAPH_PROGRESS);
+                graphics.setFill(progressFill);
                 fillCircle(shape.getCenter(), shape.getRadius() * progress);
             }
         }
@@ -490,7 +507,7 @@ public class Renderer
 
             if(showsProgress())
             {
-                graphics.setFill(TELEGRAPH_PROGRESS);
+                graphics.setFill(progressFill);
                 fillRing(shape.getCenter(), inner, inner + (outer - inner) * progress);
             }
         }
@@ -505,7 +522,7 @@ public class Renderer
 
             if(showsProgress())
             {
-                graphics.setFill(TELEGRAPH_PROGRESS);
+                graphics.setFill(progressFill);
                 fillCone(shape, shape.getRange() * progress);
             }
         }
@@ -529,7 +546,7 @@ public class Renderer
 
             if(showsProgress())
             {
-                graphics.setFill(TELEGRAPH_PROGRESS);
+                graphics.setFill(progressFill);
                 graphics.fillRect(0.0, -halfWidth, shape.getLength() * progress, halfWidth * 2.0);
             }
 

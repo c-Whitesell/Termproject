@@ -121,6 +121,20 @@ public class RunState
     }
 
     /**
+     * Takes a failed milestone attempt into the run. Only the statistics
+     * change: the player's health, build and rerolls stay as they were, so
+     * the next attempt starts exactly like this one did.
+     *
+     * @param world the failed attempt
+     */
+    public void recordFailedAttempt(final GameWorld world)
+    {
+        secondsPlayed += world.getElapsedSeconds();
+        damageDealt   += world.getDamageDealt();
+        damageTaken   += world.getDamageTaken();
+    }
+
+    /**
      * Adds an ability to the run without equipping it.
      *
      * @param ability the new ability

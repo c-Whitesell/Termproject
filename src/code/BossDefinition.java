@@ -3,7 +3,9 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Everything needed to build a boss: its name, size, health and phases.
+ * Everything needed to build a boss: its name, size, health, phases, how
+ * fast it walks, and whether it is a milestone (a fight the player can retry
+ * without losing the run).
  * A definition is loaded once (from code or a data file) and builds a fresh
  * Boss each time the encounter starts.
  *
@@ -20,6 +22,8 @@ public class BossDefinition
     private final String          color;
     private final String          description;
     private final List<BossPhase> phases;
+    private final boolean         milestone;
+    private final double          moveSpeed;
 
     /**
      * Builds a boss definition with no description.
@@ -87,6 +91,67 @@ public class BossDefinition
         this.color        = color;
         this.description  = description;
         this.phases       = new ArrayList<>(phases);
+        this.milestone    = false;
+        this.moveSpeed    = GameConfig.BOSS_MOVE_SPEED;
+    }
+
+    // used by the "with" methods to copy a definition with one change
+    private BossDefinition(final BossDefinition original,
+                           final boolean        milestone,
+                           final double         moveSpeed)
+    {
+        this.name         = original.name;
+        this.maxHealth    = original.maxHealth;
+        this.hitboxRadius = original.hitboxRadius;
+        this.visualRadius = original.visualRadius;
+        this.openingDelay = original.openingDelay;
+        this.color        = original.color;
+        this.description  = original.description;
+        this.phases       = original.phases;
+        this.milestone    = milestone;
+        this.moveSpeed    = moveSpeed;
+    }
+
+    /**
+     * @param isMilestone true if dying to this boss restarts the fight
+     *                    instead of ending the run
+     * @return a copy with this change
+     */
+    public BossDefinition withMilestone(final boolean isMilestone)
+    {
+        return new BossDefinition(this, isMilestone, moveSpeed);
+    }
+
+    /**
+     * @param speed how fast the boss walks during MoveSteps, in virtual
+     *              pixels per second
+     * @return a copy with this change
+     * @throws IllegalArgumentException if speed is not positive
+     */
+    public BossDefinition withMoveSpeed(final double speed)
+    {
+        if(speed <= 0.0)
+        {
+            throw new IllegalArgumentException("The move speed must be positive");
+        }
+
+        return new BossDefinition(this, milestone, speed);
+    }
+
+    /**
+     * @return true if dying to this boss restarts the fight instead of ending the run
+     */
+    public boolean isMilestone()
+    {
+        return milestone;
+    }
+
+    /**
+     * @return how fast the boss walks
+     */
+    public double getMoveSpeed()
+    {
+        return moveSpeed;
     }
 
     /**

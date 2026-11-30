@@ -164,18 +164,32 @@ public class CombatHud
             buildPhaseMarks(boss);
         }
 
-        if(boss.getPhaseCount() > 1)
-        {
-            bossName.setText(boss.getName() + "  \u00b7  Phase " + boss.getPhaseNumber() +
-                             " of " + boss.getPhaseCount());
-        }
-        else
-        {
-            bossName.setText(boss.getName());
-        }
+        bossName.setText(describeBoss(boss, world.getAttempt()));
 
         bossFill.setWidth(BOSS_BAR_WIDTH * boss.getHealth().getFraction());
         updateCastBar(boss, world.getAttacks());
+    }
+
+    // e.g. "Astral Arbiter  ·  Phase 2 of 2  ·  Milestone, attempt 3"
+    private static String describeBoss(final Boss boss,
+                                       final int  attempt)
+    {
+        final StringBuilder text;
+
+        text = new StringBuilder(boss.getName());
+
+        if(boss.getPhaseCount() > 1)
+        {
+            text.append("  \u00b7  Phase ").append(boss.getPhaseNumber())
+                .append(" of ").append(boss.getPhaseCount());
+        }
+
+        if(boss.getDefinition().isMilestone())
+        {
+            text.append("  \u00b7  Milestone, attempt ").append(attempt);
+        }
+
+        return text.toString();
     }
 
     private void buildPhaseMarks(final Boss boss)
@@ -347,6 +361,13 @@ public class CombatHud
         if(state == EncounterState.BOSS_DEFEATED)
         {
             outcome.setText("VICTORY\n" + stats);
+        }
+        else if(world.getBoss().getDefinition().isMilestone())
+        {
+            outcome.setText(String.format("DEFEATED\n%s was at %d%% health\n" +
+                                          "Milestone: the fight restarts and your build is kept",
+                                          world.getBoss().getName(),
+                                          Math.round(world.getBoss().getHealth().getFraction() * 100.0)));
         }
         else
         {

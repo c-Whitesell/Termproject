@@ -46,6 +46,7 @@ public class GameWorld
     private double                          elapsedSeconds;
     private double                          damageDealt;
     private double                          damageTaken;
+    private int                             attempt;
 
     /**
      * Builds the world with a fresh player using the starting kit, and
@@ -89,6 +90,7 @@ public class GameWorld
         this.projectiles    = new ArrayList<>();
         this.flashes        = new ArrayList<>();
         this.texts          = new ArrayList<>();
+        this.attempt        = 0;
 
         restart();
     }
@@ -104,10 +106,13 @@ public class GameWorld
 
     /**
      * Starts the encounter again from the beginning: a fresh player and
-     * boss, and nothing else in the arena.
+     * boss, and nothing else in the arena. Each restart counts as a new
+     * attempt.
      */
     public void restart()
     {
+        attempt++;
+
         attacks.clear();
         projectiles.clear();
         flashes.clear();
@@ -273,6 +278,14 @@ public class GameWorld
     public double getDamageTaken()
     {
         return damageTaken;
+    }
+
+    /**
+     * @return which attempt at this encounter is being played, starting at 1
+     */
+    public int getAttempt()
+    {
+        return attempt;
     }
 
     /**
@@ -520,7 +533,14 @@ public class GameWorld
     {
         final boolean landed;
 
-        landed = damagePlayer(attack.getDamage());
+        if(attack.isLethal())
+        {
+            landed = killPlayer();
+        }
+        else
+        {
+            landed = damagePlayer(attack.getDamage());
+        }
 
         if(landed && attack.hasEffect())
         {
@@ -531,6 +551,21 @@ public class GameWorld
             addText(player.getPosition().add(0.0, -TEXT_SPREAD), effect.getType().getLabel(),
                     FloatingText.Kind.INFO);
         }
+    }
+
+    // a lethal attack: only a dodge saves the player
+    private boolean killPlayer()
+    {
+        if(player.isInvulnerable())
+        {
+            addText(player.getPosition(), "Dodged!", FloatingText.Kind.INFO);
+            return false;
+        }
+
+        damageTaken += player.takeLethalHit();
+        addText(player.getPosition(), "LETHAL", FloatingText.Kind.PLAYER_DAMAGE);
+
+        return true;
     }
 
     /*

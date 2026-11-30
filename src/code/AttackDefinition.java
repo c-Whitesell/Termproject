@@ -9,7 +9,10 @@
  * 3. resolve   - anyone standing in a zone is hit
  * 4. recovery  - the boss waits recoverySeconds before its next attack
  *
- * An attack may also apply a status effect to anyone it hits.
+ * An attack may also apply a status effect to anyone it hits. A lethal
+ * attack kills whoever it hits, whatever their health, shield or damage
+ * reduction; only a dodge (or being outside it) saves the player. Lethal
+ * attacks keep milestone bosses dangerous for even the strongest builds.
  *
  * A definition is never changed; each use of it creates an ActiveAttack.
  *
@@ -26,6 +29,7 @@ public class AttackDefinition
     private final double       lockSeconds;
     private final double       recoverySeconds;
     private final StatusEffect effect;
+    private final boolean      lethal;
 
     /**
      * Builds an attack definition with no status effect.
@@ -95,6 +99,39 @@ public class AttackDefinition
         this.lockSeconds     = lockSeconds;
         this.recoverySeconds = recoverySeconds;
         this.effect          = effect;
+        this.lethal          = false;
+    }
+
+    // used by withPace and asLethal to copy a definition with changes
+    private AttackDefinition(final AttackDefinition original,
+                             final double           pace,
+                             final boolean          lethal)
+    {
+        this.name            = original.name;
+        this.targeting       = original.targeting;
+        this.shapes          = original.shapes;
+        this.damage          = original.damage;
+        this.windupSeconds   = original.windupSeconds * pace;
+        this.lockSeconds     = original.lockSeconds * pace;
+        this.recoverySeconds = original.recoverySeconds * pace;
+        this.effect          = original.effect;
+        this.lethal          = lethal;
+    }
+
+    /**
+     * @return a copy of this attack that kills whoever it hits
+     */
+    public AttackDefinition asLethal()
+    {
+        return new AttackDefinition(this, 1.0, true);
+    }
+
+    /**
+     * @return true if the attack kills whoever it hits
+     */
+    public boolean isLethal()
+    {
+        return lethal;
     }
 
     /**
@@ -112,11 +149,7 @@ public class AttackDefinition
             throw new IllegalArgumentException("The pace must be positive");
         }
 
-        return new AttackDefinition(name, targeting, shapes, damage,
-                                    windupSeconds * pace,
-                                    lockSeconds * pace,
-                                    recoverySeconds * pace,
-                                    effect);
+        return new AttackDefinition(this, pace, lethal);
     }
 
     /**

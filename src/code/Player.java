@@ -131,6 +131,24 @@ public class Player extends Combatant
     }
 
     /**
+     * Takes a lethal hit: unless a dodge makes the player invulnerable, all
+     * remaining health is lost, whatever the shield or damage reduction.
+     *
+     * @return the hit points lost
+     */
+    public double takeLethalHit()
+    {
+        if(isInvulnerable())
+        {
+            return 0.0;
+        }
+
+        shield = 0.0;
+
+        return getHealth().damage(getHealth().getCurrent());
+    }
+
+    /**
      * Gives the player a shield, replacing any weaker one.
      *
      * @param amount          how much damage it can absorb

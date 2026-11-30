@@ -14,6 +14,10 @@ import javafx.scene.layout.Pane;
  *   fight -> short result pause -> intermission (reward + loadout) -> next fight
  *   ... until the player dies or every boss is defeated -> run summary
  *
+ * Dying to a milestone boss does not end the run: after the result pause
+ * the same fight starts again, with the build and health the player had
+ * when it began.
+ *
  * GameLoop calls update() and render() every frame; the screens call the
  * public methods when the player clicks something.
  *
@@ -45,6 +49,7 @@ public class GameSession
     private Screen                     screen;
     private double                     resultSecondsLeft;
     private boolean                    runOver;
+    private boolean                    retrying;
     private String                     earnedText;
 
     /**
@@ -105,8 +110,9 @@ public class GameSession
             rerolls = GameConfig.BASE_REROLLS;
         }
 
-        run     = new RunState(unlockedAbilityIds(), rerolls);
-        runOver = false;
+        run      = new RunState(unlockedAbilityIds(), rerolls);
+        runOver  = false;
+        retrying = false;
 
         startEncounter();
     }
@@ -248,6 +254,15 @@ public class GameSession
      */
     private void finishEncounter()
     {
+        if(world.getState() == EncounterState.PLAYER_DEFEATED && world.getBoss().getDefinition().isMilestone())
+        {
+            run.recordFailedAttempt(world);
+            retrying          = true;
+            screen            = Screen.RESULT;
+            resultSecondsLeft = GameConfig.RESULT_PAUSE_SECONDS;
+            return;
+        }
+
         run.recordEncounter(world);
 
         if(world.getState() == EncounterState.BOSS_DEFEATED)
@@ -286,6 +301,11 @@ public class GameSession
         if(swift)
         {
             total += GameConfig.SWIFT_BONUS;
+        }
+
+        if(world.getBoss().getDefinition().isMilestone())
+        {
+            total += GameConfig.MILESTONE_BONUS;
         }
 
         run.addEmbers(total);
@@ -333,6 +353,15 @@ public class GameSession
 
     private void showNextScreen()
     {
+        if(retrying)
+        {
+            // same fight, same build, same starting health
+            retrying = false;
+            world.restart();
+            screen = Screen.COMBAT;
+            return;
+        }
+
         hud.getNode().setVisible(false);
 
         if(runOver)

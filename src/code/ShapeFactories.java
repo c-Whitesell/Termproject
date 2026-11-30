@@ -67,6 +67,72 @@ public final class ShapeFactories
     }
 
     /**
+     * Like spokes(), but always at the same angle, for scripted fights
+     * where a mechanic must look the same every time.
+     *
+     * @param count        how many lines
+     * @param length       how far each line runs
+     * @param halfWidth    half of each line's width
+     * @param angleDegrees the direction of the first line, in degrees
+     *                     (0 is right, 90 is down)
+     * @return the factory
+     */
+    public static ShapeFactory spokesAt(final int    count,
+                                        final double length,
+                                        final double halfWidth,
+                                        final double angleDegrees)
+    {
+        final double start;
+
+        start = Math.toRadians(angleDegrees);
+
+        return (origin, target, random) ->
+        {
+            final List<AttackShape> lines;
+
+            lines = new ArrayList<>();
+
+            for(int i = 0; i < count; i++)
+            {
+                lines.add(new LineShape(origin, start + i * 2.0 * Math.PI / count, length, halfWidth));
+            }
+
+            return lines;
+        };
+    }
+
+    /**
+     * Circles spaced evenly in a ring around the origin. The safe spots are
+     * between the circles, or inside or outside the ring.
+     *
+     * @param count    how many circles
+     * @param distance how far each circle's centre is from the origin
+     * @param radius   the radius of each circle
+     * @return the factory
+     */
+    public static ShapeFactory ringOfCircles(final int    count,
+                                             final double distance,
+                                             final double radius)
+    {
+        return (origin, target, random) ->
+        {
+            final List<AttackShape> circles;
+
+            circles = new ArrayList<>();
+
+            for(int i = 0; i < count; i++)
+            {
+                final Vector2 direction;
+
+                direction = Vector2.fromAngle(i * 2.0 * Math.PI / count);
+                circles.add(new CircleShape(origin.add(direction.multiply(distance)), radius));
+            }
+
+            return circles;
+        };
+    }
+
+    /**
      * @param innerRadius the radius of the safe hole
      * @param outerRadius the radius of the outside edge
      * @return a donut centred on the origin
