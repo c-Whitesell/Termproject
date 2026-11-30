@@ -33,7 +33,7 @@ public class Main
             keepRunning = handleChoice(readChoice(scanner), scanner);
         }
 
-        NumberGame.shutdownToolkit();
+        FxToolkit.shutdown();
         System.out.println("Goodbye!");
         scanner.close();
     }
@@ -43,7 +43,7 @@ public class Main
         System.out.println();
         System.out.println("Press W to play the Word game.");
         System.out.println("Press N to play the Number game.");
-        System.out.println("Press M to play MyGame.");
+        System.out.println("Press M to play the " + MyGame.TITLE + " game.");
         System.out.println("Press Q to quit.");
     }
 
@@ -81,7 +81,7 @@ public class Main
                 return true;
 
             case MY_GAME_CHOICE:
-                System.out.println("MyGame is not available yet.");
+                play(new MyGame());
                 return true;
 
             case QUIT_CHOICE:

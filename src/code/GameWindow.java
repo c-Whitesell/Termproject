@@ -1,0 +1,225 @@
+import javafx.geometry.Point2D;
+import javafx.geometry.Pos;
+import javafx.geometry.Rectangle2D;
+import javafx.scene.Cursor;
+import javafx.scene.Scene;
+import javafx.scene.canvas.Canvas;
+import javafx.scene.control.Label;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyCombination;
+import javafx.scene.input.KeyEvent;
+import javafx.scene.input.MouseEvent;
+import javafx.scene.layout.Pane;
+import javafx.scene.layout.StackPane;
+import javafx.scene.paint.Color;
+import javafx.stage.Screen;
+import javafx.stage.Stage;
+
+/**
+ * The MyGame window: builds the stage, scales the 1280 x 720 virtual screen
+ * to fit it, and passes keyboard and mouse events to InputState.
+ *
+ * The window has two layers, both centred:
+ * - a Canvas, where Renderer draws the arena and everything in it
+ * - a HUD layer of normal JavaFX nodes (labels now; health bars and the
+ *   hotbar later), laid out in virtual coordinates
+ *
+ * When the window changes size, both layers are scaled by the same amount:
+ * the largest scale at which 1280 x 720 still fits. The space left over is
+ * black bars (letterboxing), so the game is never stretched out of shape.
+ *
+ * @author Connor Whitesell
+ * @version 1.0
+ */
+public class GameWindow
+{
+    private static final double ASPECT_RATIO      = (double) GameConfig.VIRTUAL_WIDTH /
+                                                    GameConfig.VIRTUAL_HEIGHT;
+    private static final double HUD_MARGIN        = 12.0;
+    private static final double HINT_BOTTOM_Y     = GameConfig.VIRTUAL_HEIGHT - 28.0;
+    private static final String HINT_TEXT         =
+        "WASD: move    Mouse: aim    F11: fullscreen    F3: debug info    Esc: back to menu";
+    private static final String HINT_STYLE        =
+        "-fx-text-fill: #8d97ad; -fx-font-size: 14px;";
+    private static final String FULLSCREEN_HINT   = "Press F11 to leave fullscreen";
+
+    private final Stage        stage;
+    private final StackPane    root;
+    private final Canvas       canvas;
+    private final Pane         hudLayer;
+    private final InputState   input;
+    private final Renderer     renderer;
+    private final DebugOverlay debugOverlay;
+    private final GameLoop     loop;
+
+    /**
+     * Builds the window without showing it. The game loop starts when the
+     * window is shown and stops when it is closed.
+     *
+     * @param title the window title
+     */
+    public GameWindow(final String title)
+    {
+        final GameWorld world;
+        final Scene     scene;
+        final double    startWidth;
+
+        canvas       = new Canvas(GameConfig.VIRTUAL_WIDTH, GameConfig.VIRTUAL_HEIGHT);
+        input        = new InputState();
+        renderer     = new Renderer(canvas);
+        debugOverlay = new DebugOverlay();
+        world        = new GameWorld();
+        loop         = new GameLoop(world, input, renderer, debugOverlay);
+        hudLayer     = buildHudLayer();
+
+        root = new StackPane(canvas, hudLayer);
+        root.setStyle("-fx-background-color: black;");
+
+        startWidth = chooseStartWidth();
+        scene      = new Scene(root, startWidth, startWidth / ASPECT_RATIO, Color.BLACK);
+        scene.setCursor(Cursor.CROSSHAIR);
+
+        stage = new Stage();
+        stage.setTitle(title);
+        stage.setScene(scene);
+        stage.setMinWidth(GameConfig.MIN_WINDOW_WIDTH);
+        stage.setMinHeight(GameConfig.MIN_WINDOW_HEIGHT);
+        // Esc belongs to the game, so only F11 leaves fullscreen
+        stage.setFullScreenExitKeyCombination(KeyCombination.NO_MATCH);
+        stage.setFullScreenExitHint(FULLSCREEN_HINT);
+
+        root.widthProperty().addListener((property, oldWidth, newWidth) -> updateScale());
+        root.heightProperty().addListener((property, oldHeight, newHeight) -> updateScale());
+        connectInput(scene);
+
+        stage.setOnShown(event -> loop.start());
+        stage.setOnHidden(event -> loop.stop());
+
+        updateScale();
+    }
+
+    /**
+     * @return the stage, ready to be shown
+     */
+    public Stage getStage()
+    {
+        return stage;
+    }
+
+    private Pane buildHudLayer()
+    {
+        final Pane  layer;
+        final Label hint;
+
+        hint = new Label(HINT_TEXT);
+        hint.setStyle(HINT_STYLE);
+        hint.setAlignment(Pos.CENTER);
+        hint.setPrefWidth(GameConfig.VIRTUAL_WIDTH);
+        hint.relocate(0.0, HINT_BOTTOM_Y);
+
+        debugOverlay.getNode().relocate(HUD_MARGIN, HUD_MARGIN);
+
+        layer = new Pane(hint, debugOverlay.getNode());
+        layer.setMinSize(GameConfig.VIRTUAL_WIDTH, GameConfig.VIRTUAL_HEIGHT);
+        layer.setPrefSize(GameConfig.VIRTUAL_WIDTH, GameConfig.VIRTUAL_HEIGHT);
+        layer.setMaxSize(GameConfig.VIRTUAL_WIDTH, GameConfig.VIRTUAL_HEIGHT);
+        // let mouse events reach the scene underneath the HUD
+        layer.setMouseTransparent(true);
+
+        return layer;
+    }
+
+    // as big as possible, up to 1280 x 720, while fitting on the screen
+    private static double chooseStartWidth()
+    {
+        final Rectangle2D screen;
+        final double      widthLimit;
+        final double      heightLimit;
+
+        screen      = Screen.getPrimary().getVisualBounds();
+        widthLimit  = screen.getWidth() * GameConfig.START_SCREEN_SHARE;
+        heightLimit = screen.getHeight() * GameConfig.START_SCREEN_SHARE * ASPECT_RATIO;
+
+        return Math.max(GameConfig.MIN_WINDOW_WIDTH,
+                        Math.min(GameConfig.VIRTUAL_WIDTH, Math.min(widthLimit, heightLimit)));
+    }
+
+    /*
+     * Picks the largest scale at which the virtual screen fits the window,
+     * then resizes the canvas and scales the HUD to match. Both layers are
+     * centred by the StackPane, so the leftover space becomes black bars.
+     */
+    private void updateScale()
+    {
+        final double scale;
+
+        scale = Math.min(root.getWidth() / GameConfig.VIRTUAL_WIDTH,
+                         root.getHeight() / GameConfig.VIRTUAL_HEIGHT);
+
+        if(scale <= 0.0)
+        {
+            // the window has not been laid out yet
+            return;
+        }
+
+        // whole pixels avoid blurry edges on the canvas
+        canvas.setWidth(Math.floor(GameConfig.VIRTUAL_WIDTH * scale));
+        canvas.setHeight(Math.floor(GameConfig.VIRTUAL_HEIGHT * scale));
+
+        hudLayer.setScaleX(scale);
+        hudLayer.setScaleY(scale);
+
+        renderer.setScale(scale);
+    }
+
+    private void connectInput(final Scene scene)
+    {
+        scene.addEventHandler(KeyEvent.KEY_PRESSED, this::handleKeyPressed);
+        scene.addEventHandler(KeyEvent.KEY_RELEASED, event -> input.keyReleased(event.getCode()));
+        scene.addEventHandler(MouseEvent.MOUSE_MOVED, this::handleMouse);
+        scene.addEventHandler(MouseEvent.MOUSE_DRAGGED, this::handleMouse);
+
+        stage.focusedProperty().addListener((property, wasFocused, isFocused) ->
+        {
+            if(!isFocused)
+            {
+                input.releaseAll();
+            }
+        });
+    }
+
+    // window keys are handled here; every key is also passed on to the game
+    private void handleKeyPressed(final KeyEvent event)
+    {
+        final KeyCode key;
+
+        key = event.getCode();
+
+        if(key == Controls.TOGGLE_FULLSCREEN)
+        {
+            stage.setFullScreen(!stage.isFullScreen());
+        }
+        else if(key == Controls.TOGGLE_DEBUG)
+        {
+            debugOverlay.toggle();
+        }
+        else if(key == Controls.BACK)
+        {
+            stage.close();
+        }
+
+        input.keyPressed(key);
+        event.consume();
+    }
+
+    // converts the mouse from window pixels to virtual pixels
+    private void handleMouse(final MouseEvent event)
+    {
+        final Point2D onCanvas;
+
+        onCanvas = canvas.sceneToLocal(event.getSceneX(), event.getSceneY());
+
+        input.mouseMoved(new Vector2(onCanvas.getX() / renderer.getScale(),
+                                     onCanvas.getY() / renderer.getScale()));
+    }
+}

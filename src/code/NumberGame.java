@@ -1,7 +1,6 @@
 import java.util.Optional;
 import java.util.Random;
 
-import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -20,9 +19,9 @@ import javafx.stage.Stage;
  * the player places each one in a slot of a 4 x 5 grid. The numbers must end up
  * in ascending order. The game is lost when a number has no valid slot left.
  *
- * Main runs on the console thread, so play() starts the JavaFX toolkit (once
- * per program), opens the window on the JavaFX thread, and waits until the
- * window is closed before returning to the menu.
+ * Main runs on the console thread, so play() asks FxToolkit to open the
+ * window on the JavaFX thread and to wait until it is closed before
+ * returning to the menu.
  *
  * @author Connor Whitesell
  * @version 1.0
@@ -38,14 +37,10 @@ public class NumberGame implements Playable
         "Place each number in a slot so the grid reads from smallest to largest, " +
         "left to right and top to bottom. A placed number cannot be moved.";
 
-    private static boolean toolkitStarted = false;
-
     private final Random               random;
     private final NumberBoard          board;
     private final NumberGameStatistics statistics;
     private final Button[]             buttons;
-    private final Object               lock;
-    private boolean                    windowClosed;
     private boolean                    gameInProgress;
     private int                        currentNumber;
     private Stage                      stage;
@@ -61,77 +56,16 @@ public class NumberGame implements Playable
         board      = new NumberBoard();
         statistics = new NumberGameStatistics();
         buttons    = new Button[NumberBoard.NUM_SLOTS];
-        lock       = new Object();
-    }
-
-    /**
-     * Ends the JavaFX toolkit if it was started. Main calls this when the
-     * program quits, otherwise the JavaFX thread would keep the program alive.
-     */
-    public static void shutdownToolkit()
-    {
-        if(toolkitStarted)
-        {
-            Platform.exit();
-        }
     }
 
     @Override
     public void play()
     {
-        startToolkit();
-
-        synchronized(lock)
-        {
-            windowClosed = false;
-        }
-
-        Platform.runLater(() -> openWindow());
-        waitForWindowToClose();
+        FxToolkit.showAndWait(this::buildWindow);
     }
 
-    private static void startToolkit()
-    {
-        if(!toolkitStarted)
-        {
-            Platform.startup(() -> { });
-            // closing the window must not shut the toolkit down, because the
-            // user may come back and play again from the menu
-            Platform.setImplicitExit(false);
-            toolkitStarted = true;
-        }
-    }
-
-    private void waitForWindowToClose()
-    {
-        synchronized(lock)
-        {
-            while(!windowClosed)
-            {
-                try
-                {
-                    lock.wait();
-                }
-                catch(final InterruptedException e)
-                {
-                    Thread.currentThread().interrupt();
-                    return;
-                }
-            }
-        }
-    }
-
-    private void signalWindowClosed()
-    {
-        synchronized(lock)
-        {
-            windowClosed = true;
-            lock.notifyAll();
-        }
-    }
-
-    // runs on the JavaFX thread
-    private void openWindow()
+    // runs on the JavaFX thread; FxToolkit shows the window
+    private Stage buildWindow()
     {
         final BorderPane root;
         final VBox       top;
@@ -162,10 +96,10 @@ public class NumberGame implements Playable
         stage = new Stage();
         stage.setTitle(WINDOW_TITLE);
         stage.setScene(new Scene(root));
+        stage.setOnShown(event -> startNewGame());
         stage.setOnHidden(event -> handleWindowHidden());
-        stage.show();
 
-        startNewGame();
+        return stage;
     }
 
     private GridPane buildGrid()
@@ -349,7 +283,5 @@ public class NumberGame implements Playable
             System.out.println();
             System.out.println(statistics.getSummary());
         }
-
-        signalWindowClosed();
     }
 }
