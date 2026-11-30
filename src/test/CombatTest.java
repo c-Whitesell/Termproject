@@ -29,7 +29,10 @@ class CombatTest
     @BeforeEach
     void setUp()
     {
-        world  = new GameWorld();
+        final CircularArena arena;
+
+        arena  = GameWorld.createStandardArena();
+        world  = new GameWorld(arena, BossLibrary.createTrainingSentinel(arena));
         input  = new InputState();
         player = world.getPlayer();
         // aim at the player's own position so nothing else changes

@@ -1,0 +1,99 @@
+# Ember Warden - the first boss.
+#
+# Phase 1 teaches the four basic telegraph shapes one at a time.
+# Phase 2 is faster, adds two attacks, and starts combining attacks, so the
+# player has to find one spot that is safe from both.
+#
+# Format (read by BossLoader.java):
+#   [boss]           name, health, hitbox, size, opening (seconds before the
+#                    first attack), color (optional)
+#   [phase]          name, health (starts when the boss falls to this share
+#                    of its health), attacks, pace (timing multiplier,
+#                    optional), combos (optional), combo chance (optional)
+#   [attack ID]      name, shape, targeting, damage, windup, recovery,
+#                    effect (optional)
+#
+#   shape:     circle R | donut INNER OUTER | cone HALF_ANGLE RANGE |
+#              line LENGTH HALF_WIDTH | scatter COUNT R
+#   targeting: snapshot | track LOCK_SECONDS | fixed
+#   effect:    burn DAMAGE_PER_SECOND SECONDS | vulnerable SHARE SECONDS |
+#              slow SHARE SECONDS
+
+[boss]
+name: Ember Warden
+health: 3200
+hitbox: 50
+size: 64
+opening: 2.0
+color: #8a3324
+
+[phase]
+name: Smouldering
+health: 1.0
+attacks: ember_burst, flame_ring, searing_cone, cinder_ray
+
+[phase]
+name: Blazing Fury
+health: 0.55
+attacks: ember_burst, flame_ring, searing_cone, cinder_ray, meteor_rain, ash_cloud
+pace: 0.85
+combos: flame_ring + ember_burst | meteor_rain + searing_cone | cinder_ray + ash_cloud
+combo chance: 0.4
+
+# A circle that follows the player, then locks: move once it stops.
+[attack ember_burst]
+name: Ember Burst
+shape: circle 80
+targeting: track 0.6
+damage: 20
+windup: 2.0
+recovery: 0.6
+effect: burn 4 4
+
+# Everything except the area next to the boss: get close.
+[attack flame_ring]
+name: Flame Ring
+shape: donut 115 700
+targeting: fixed
+damage: 30
+windup: 2.4
+recovery: 0.8
+
+# A wide cone aimed where the player stood: step to the side.
+[attack searing_cone]
+name: Searing Cone
+shape: cone 45 380
+targeting: snapshot
+damage: 26
+windup: 1.8
+recovery: 0.6
+
+# A line aimed where the player stood; getting hit leaves you vulnerable.
+[attack cinder_ray]
+name: Cinder Ray
+shape: line 400 34
+targeting: snapshot
+damage: 22
+windup: 1.5
+recovery: 0.5
+effect: vulnerable 0.25 6
+
+# Random circles all over the arena: find a gap.
+[attack meteor_rain]
+name: Meteor Rain
+shape: scatter 7 70
+targeting: fixed
+damage: 26
+windup: 2.2
+recovery: 0.8
+effect: vulnerable 0.25 6
+
+# A big, weak circle on the player that slows: walk out early.
+[attack ash_cloud]
+name: Ash Cloud
+shape: circle 110
+targeting: snapshot
+damage: 12
+windup: 1.6
+recovery: 0.5
+effect: slow 0.4 3

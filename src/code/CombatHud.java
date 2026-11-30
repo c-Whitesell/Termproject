@@ -1,15 +1,20 @@
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 
 /**
  * The combat HUD, built from JavaFX nodes laid out in virtual coordinates:
- * - top:         boss name, boss health bar and the name of the attack it is casting
- * - bottom-left: player health, shield and dodge readiness
+ * - top:         boss name and phase, boss health bar (with a mark where each
+ *                later phase starts) and a cast bar for what the boss is doing
+ * - bottom-left: player status effects, health, shield and dodge readiness
  * - bottom:      the six-slot hotbar with cooldown sweeps
  * - centre:      the result once the fight is over
  *
@@ -26,6 +31,12 @@ public class CombatHud
     private static final double BOSS_NAME_Y       = 4.0;
     private static final double BOSS_BAR_Y        = 28.0;
     private static final double CAST_Y            = 42.0;
+    private static final double CAST_BAR_Y        = 64.0;
+    private static final double CAST_BAR_WIDTH    = 260.0;
+    private static final double CAST_BAR_HEIGHT   = 6.0;
+    private static final double PHASE_MARK_WIDTH  = 2.0;
+    private static final double STATUS_Y          = 576.0;
+    private static final double STATUS_GAP        = 6.0;
     private static final double PANEL_X           = 28.0;
     private static final double HEALTH_TEXT_Y     = 606.0;
     private static final double HEALTH_BAR_Y      = 632.0;
@@ -43,6 +54,11 @@ public class CombatHud
     private static final Color  BOSS_BAR_COLOR    = Color.web("#d0587a");
     private static final Color  HEALTH_BAR_COLOR  = Color.web("#5bd17a");
     private static final Color  SHIELD_BAR_COLOR  = Color.web("#80deea");
+    private static final Color  CAST_BAR_COLOR    = Color.web("#ffb057");
+    private static final Color  PHASE_MARK_COLOR  = Color.web("#ffffff", 0.8);
+    private static final String STATUS_STYLE      =
+        "-fx-text-fill: white; -fx-font-size: 13px; -fx-padding: 2 6 2 6; " +
+        "-fx-background-radius: 3; -fx-background-color: ";
     private static final String TEXT_STYLE        = "-fx-text-fill: #e6e9f0; -fx-font-size: 16px;";
     private static final String SMALL_TEXT_STYLE  = "-fx-text-fill: #aab3c5; -fx-font-size: 14px;";
     private static final String CAST_STYLE        = "-fx-text-fill: #ffb057; -fx-font-size: 15px;";
@@ -50,31 +66,48 @@ public class CombatHud
         "-fx-text-fill: white; -fx-font-size: 34px; -fx-font-weight: bold; " +
         "-fx-background-color: rgba(0, 0, 0, 0.65); -fx-padding: 18 40 18 40;";
 
-    private final Pane         root;
-    private final Label        bossName;
-    private final Rectangle    bossFill;
-    private final Label        castName;
-    private final Label        healthText;
-    private final Rectangle    healthFill;
-    private final Rectangle    shieldFill;
-    private final Label        dodgeText;
-    private final HotbarSlot[] slots;
-    private final Label        outcome;
+    private final Pane                   root;
+    private final Label                  bossName;
+    private final Rectangle              bossFill;
+    private final Pane                   phaseMarks;
+    private final Label                  castName;
+    private final Rectangle              castBack;
+    private final Rectangle              castFill;
+    private final Map<StatusType, Label> statusLabels;
+    private final Label                  healthText;
+    private final Rectangle              healthFill;
+    private final Rectangle              shieldFill;
+    private final Label                  dodgeText;
+    private final HotbarSlot[]           slots;
+    private final Label                  outcome;
+    private final double                 bossBarX;
+    private Boss                         shownBoss;
 
     /**
      * Builds the HUD.
      */
     public CombatHud()
     {
-        final double bossBarX;
+        final double castBarX;
         final double hotbarX;
 
-        root     = new Pane();
-        bossBarX = (GameConfig.VIRTUAL_WIDTH - BOSS_BAR_WIDTH) / 2.0;
+        root      = new Pane();
+        bossBarX  = (GameConfig.VIRTUAL_WIDTH - BOSS_BAR_WIDTH) / 2.0;
+        castBarX  = (GameConfig.VIRTUAL_WIDTH - CAST_BAR_WIDTH) / 2.0;
+        shownBoss = null;
 
-        bossName = centredLabel(TEXT_STYLE, BOSS_NAME_Y);
-        bossFill = addBar(bossBarX, BOSS_BAR_Y, BOSS_BAR_WIDTH, BOSS_BAR_HEIGHT, BOSS_BAR_COLOR);
-        castName = centredLabel(CAST_STYLE, CAST_Y);
+        bossName   = centredLabel(TEXT_STYLE, BOSS_NAME_Y);
+        bossFill   = addBar(bossBarX, BOSS_BAR_Y, BOSS_BAR_WIDTH, BOSS_BAR_HEIGHT, BOSS_BAR_COLOR);
+        phaseMarks = new Pane();
+        root.getChildren().add(phaseMarks);
+        castName   = centredLabel(CAST_STYLE, CAST_Y);
+        castBack   = new Rectangle(castBarX, CAST_BAR_Y, CAST_BAR_WIDTH, CAST_BAR_HEIGHT);
+        castBack.setFill(BAR_BACK_COLOR);
+        castFill   = new Rectangle(castBarX, CAST_BAR_Y, 0.0, CAST_BAR_HEIGHT);
+        castFill.setFill(CAST_BAR_COLOR);
+        root.getChildren().addAll(castBack, castFill);
+
+        statusLabels = buildStatusRow();
 
         healthText = addLabel(SMALL_TEXT_STYLE, PANEL_X, HEALTH_TEXT_Y);
         healthFill = addBar(PANEL_X, HEALTH_BAR_Y, HEALTH_BAR_WIDTH, HEALTH_BAR_HEIGHT, HEALTH_BAR_COLOR);
@@ -115,22 +148,148 @@ public class CombatHud
         updateBoss(world);
         updatePlayer(world.getPlayer());
         updateHotbar(world.getPlayer().getAbilities());
-        updateOutcome(world.getState());
+        updateOutcome(world);
     }
 
-    // the names of every attack being cast, e.g. "Seeking Orb + Ring of Ruin"
     private void updateBoss(final GameWorld world)
     {
         final Boss boss;
 
         boss = world.getBoss();
 
-        bossName.setText(boss.getName());
+        if(boss != shownBoss)
+        {
+            // a new fight has started: mark where its phases begin
+            shownBoss = boss;
+            buildPhaseMarks(boss);
+        }
+
+        if(boss.getPhaseCount() > 1)
+        {
+            bossName.setText(boss.getName() + "  \u00b7  Phase " + boss.getPhaseNumber() +
+                             " of " + boss.getPhaseCount());
+        }
+        else
+        {
+            bossName.setText(boss.getName());
+        }
+
         bossFill.setWidth(BOSS_BAR_WIDTH * boss.getHealth().getFraction());
-        castName.setText(world.getAttacks()
-                              .stream()
-                              .map(attack -> attack.getDefinition().getName())
-                              .collect(Collectors.joining(" + ")));
+        updateCastBar(boss, world.getAttacks());
+    }
+
+    private void buildPhaseMarks(final Boss boss)
+    {
+        final List<BossPhase> phases;
+
+        phases = boss.getDefinition().getPhases();
+        phaseMarks.getChildren().clear();
+
+        for(int i = 1; i < phases.size(); i++)
+        {
+            final Rectangle mark;
+
+            mark = new Rectangle(bossBarX + BOSS_BAR_WIDTH * phases.get(i).getHealthThreshold(),
+                                 BOSS_BAR_Y, PHASE_MARK_WIDTH, BOSS_BAR_HEIGHT);
+            mark.setFill(PHASE_MARK_COLOR);
+            phaseMarks.getChildren().add(mark);
+        }
+    }
+
+    /*
+     * Shows what the boss is doing: its phase transition, or the names of
+     * every attack it is casting (e.g. "Flame Ring + Ember Burst"), with the
+     * wind-up of the first one as the bar. Hidden while the boss is idle.
+     */
+    private void updateCastBar(final Boss               boss,
+                               final List<ActiveAttack> attacks)
+    {
+        final double progress;
+
+        if(boss.isTransitioning())
+        {
+            castName.setText(boss.getCurrentPhase().getName());
+            progress = boss.getTransitionProgress();
+        }
+        else if(!attacks.isEmpty())
+        {
+            castName.setText(attacks.stream()
+                                    .map(attack -> attack.getDefinition().getName())
+                                    .collect(Collectors.joining(" + ")));
+            progress = attacks.get(0).getProgress();
+        }
+        else
+        {
+            castName.setText("");
+            progress = -1.0;
+        }
+
+        castBack.setVisible(progress >= 0.0);
+        castFill.setVisible(progress >= 0.0);
+        castFill.setWidth(CAST_BAR_WIDTH * Math.max(0.0, progress));
+    }
+
+    // one label per kind of status effect, shown only while that effect is active
+    private Map<StatusType, Label> buildStatusRow()
+    {
+        final Map<StatusType, Label> labels;
+        final HBox                   row;
+
+        labels = new EnumMap<>(StatusType.class);
+        row    = new HBox(STATUS_GAP);
+        row.relocate(PANEL_X, STATUS_Y);
+
+        for(final StatusType type : StatusType.values())
+        {
+            final Label label;
+
+            label = new Label();
+            label.setStyle(STATUS_STYLE + statusColor(type) + ";");
+            label.setVisible(false);
+            label.setManaged(false);
+
+            labels.put(type, label);
+            row.getChildren().add(label);
+        }
+
+        root.getChildren().add(row);
+
+        return labels;
+    }
+
+    private static String statusColor(final StatusType type)
+    {
+        switch(type)
+        {
+            case BURN:
+                return "#c75a1a";
+
+            case VULNERABLE:
+                return "#a83250";
+
+            default:
+                return "#3a6fb0";
+        }
+    }
+
+    private void updateStatusRow(final StatusEffects effects)
+    {
+        for(final Label label : statusLabels.values())
+        {
+            label.setVisible(false);
+            label.setManaged(false);
+        }
+
+        for(final StatusEffect effect : effects.getAll())
+        {
+            final Label label;
+
+            label = statusLabels.get(effect.getType());
+            label.setText(String.format("%s %.0fs", effect.getType().getLabel(),
+                                        Math.ceil(effect.getSecondsLeft())));
+            label.setVisible(true);
+            label.setManaged(true);
+        }
     }
 
     private void updatePlayer(final Player player)
@@ -140,6 +299,8 @@ public class CombatHud
 
         health = player.getHealth();
         dodge  = player.getDodgeCooldown();
+
+        updateStatusRow(player.getStatusEffects());
 
         healthText.setText(String.format("HP %d / %d",
                                          Math.round(health.getCurrent()),
@@ -165,24 +326,47 @@ public class CombatHud
         }
     }
 
-    private void updateOutcome(final EncounterState state)
+    private void updateOutcome(final GameWorld world)
     {
+        final EncounterState state;
+        final String         stats;
+
+        state = world.getState();
+
         if(state == EncounterState.IN_PROGRESS)
         {
             outcome.setVisible(false);
             return;
         }
 
+        stats = String.format("Time %s  \u00b7  Damage dealt %d  \u00b7  Damage taken %d",
+                              formatTime(world.getElapsedSeconds()),
+                              Math.round(world.getDamageDealt()),
+                              Math.round(world.getDamageTaken()));
+
         if(state == EncounterState.BOSS_DEFEATED)
         {
-            outcome.setText("VICTORY\nPress Enter to fight again");
+            outcome.setText("VICTORY\n" + stats + "\nPress Enter to fight again");
         }
         else
         {
-            outcome.setText("DEFEATED\nPress Enter to try again");
+            outcome.setText(String.format("DEFEATED\n%s was at %d%% health\n%s\nPress Enter to try again",
+                                          world.getBoss().getName(),
+                                          Math.round(world.getBoss().getHealth().getFraction() * 100.0),
+                                          stats));
         }
 
         outcome.setVisible(true);
+    }
+
+    // e.g. 72.4 seconds becomes "1:12"
+    private static String formatTime(final double seconds)
+    {
+        final long wholeSeconds;
+
+        wholeSeconds = (long) seconds;
+
+        return String.format("%d:%02d", wholeSeconds / 60, wholeSeconds % 60);
     }
 
     private Label addLabel(final String style,

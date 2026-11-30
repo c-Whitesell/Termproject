@@ -62,16 +62,18 @@ public class GameWindow
      */
     public GameWindow(final String title)
     {
-        final GameWorld world;
-        final Scene     scene;
-        final double    startWidth;
+        final CircularArena arena;
+        final GameWorld     world;
+        final Scene         scene;
+        final double        startWidth;
 
         canvas       = new Canvas(GameConfig.VIRTUAL_WIDTH, GameConfig.VIRTUAL_HEIGHT);
         input        = new InputState();
         renderer     = new Renderer(canvas);
         debugOverlay = new DebugOverlay();
         hud          = new CombatHud();
-        world        = new GameWorld();
+        arena        = GameWorld.createStandardArena();
+        world        = new GameWorld(arena, loadFirstBoss(arena));
         loop         = new GameLoop(world, input, renderer, debugOverlay, hud);
         hudLayer     = buildHudLayer();
 
@@ -107,6 +109,26 @@ public class GameWindow
     public Stage getStage()
     {
         return stage;
+    }
+
+    /*
+     * Loads the first boss from its data file. If the file is missing or
+     * broken, the problem is printed and the built-in Training Sentinel is
+     * used instead, so the game still runs.
+     */
+    private static BossDefinition loadFirstBoss(final CircularArena arena)
+    {
+        try
+        {
+            return BossLoader.loadFile(GameConfig.FIRST_BOSS_FILE, arena);
+        }
+        catch(final BossDataException e)
+        {
+            System.out.println("The boss could not be loaded: " + e.getMessage());
+            System.out.println("Using the Training Sentinel instead.");
+
+            return BossLibrary.createTrainingSentinel(arena);
+        }
     }
 
     private Pane buildHudLayer()

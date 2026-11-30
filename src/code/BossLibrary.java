@@ -1,10 +1,11 @@
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
 
 /**
- * Builds the bosses. For now there is only a test boss that stands in the
- * middle of the arena and uses one attack of each shape and targeting type.
+ * Bosses defined in code. The real bosses are loaded from data files by
+ * BossLoader; the Training Sentinel lives here as a built-in boss that is
+ * always available, used for testing and as a fallback if a boss file is
+ * missing or broken.
  *
  * @author Connor Whitesell
  * @version 1.0
@@ -12,120 +13,59 @@ import java.util.Random;
 public final class BossLibrary
 {
     private static final String SENTINEL_NAME    = "Training Sentinel";
+    private static final String SENTINEL_COLOR   = "#5b2b3c";
     private static final double ORB_RADIUS       = 85.0;
     private static final double RING_SAFE_RADIUS = 120.0;
-    private static final double FANG_HALF_ANGLE  = Math.toRadians(40.0);
+    private static final double FANG_HALF_ANGLE  = 40.0;
     private static final double FANG_RANGE       = 360.0;
     private static final double RAY_LENGTH       = 380.0;
     private static final double RAY_HALF_WIDTH   = 36.0;
     private static final int    METEOR_COUNT     = 6;
     private static final double METEOR_RADIUS    = 75.0;
-    // meteors land within this share of the arena radius
-    private static final double METEOR_SPREAD    = 0.85;
 
     private BossLibrary()
     {
     }
 
     /**
-     * Builds the test boss in the middle of an arena.
+     * Builds the test boss: one phase, with one attack of each shape and
+     * targeting type.
      *
      * @param arena the arena the fight takes place in
-     * @return the boss
+     * @return the boss definition
      */
-    public static Boss createTrainingSentinel(final CircularArena arena)
+    public static BossDefinition createTrainingSentinel(final CircularArena arena)
     {
         final List<AttackDefinition> attacks;
+        final BossPhase              phase;
 
         attacks = new ArrayList<>();
-        attacks.add(createSeekingOrb());
-        attacks.add(createRingOfRuin(arena));
-        attacks.add(createSweepingFang());
-        attacks.add(createPiercingRay());
-        attacks.add(createMeteorScatter(arena));
 
-        return new Boss(SENTINEL_NAME,
-                        arena.getCenter(),
-                        GameConfig.BOSS_HITBOX_RADIUS,
-                        GameConfig.BOSS_VISUAL_RADIUS,
-                        GameConfig.BOSS_MAX_HEALTH,
-                        attacks,
-                        GameConfig.BOSS_OPENING_DELAY);
-    }
+        attacks.add(new AttackDefinition("Seeking Orb", Targeting.TRACK_PLAYER,
+                                         ShapeFactories.circleOnTarget(ORB_RADIUS),
+                                         30.0, 2.0, 0.6, 0.6));
+        attacks.add(new AttackDefinition("Ring of Ruin", Targeting.FIXED,
+                                         ShapeFactories.donutOnOrigin(RING_SAFE_RADIUS,
+                                                                      arena.getRadius() * 2.0),
+                                         35.0, 2.4, 0.0, 0.8));
+        attacks.add(new AttackDefinition("Sweeping Fang", Targeting.SNAPSHOT_PLAYER,
+                                         ShapeFactories.coneTowardTarget(FANG_HALF_ANGLE, FANG_RANGE),
+                                         30.0, 1.7, 0.0, 0.6));
+        attacks.add(new AttackDefinition("Piercing Ray", Targeting.SNAPSHOT_PLAYER,
+                                         ShapeFactories.lineTowardTarget(RAY_LENGTH, RAY_HALF_WIDTH),
+                                         25.0, 1.5, 0.0, 0.5));
+        attacks.add(new AttackDefinition("Meteor Scatter", Targeting.FIXED,
+                                         ShapeFactories.scatter(arena, METEOR_COUNT, METEOR_RADIUS),
+                                         30.0, 2.2, 0.0, 0.8));
 
-    // a circle that follows the player, then locks just before landing
-    private static AttackDefinition createSeekingOrb()
-    {
-        return new AttackDefinition("Seeking Orb", Targeting.TRACK_PLAYER,
-                                    (origin, target, random) ->
-                                        List.of(new CircleShape(target, ORB_RADIUS)),
-                                    30.0, 2.0, 0.6, 0.6);
-    }
+        phase = new BossPhase("Training", 1.0, attacks, new ArrayList<>(), 0.0);
 
-    // a ring covering everything except the area right next to the boss
-    private static AttackDefinition createRingOfRuin(final CircularArena arena)
-    {
-        return new AttackDefinition("Ring of Ruin", Targeting.FIXED,
-                                    (origin, target, random) ->
-                                        List.of(new DonutShape(origin,
-                                                               RING_SAFE_RADIUS,
-                                                               arena.getRadius() * 2.0)),
-                                    35.0, 2.4, 0.0, 0.8);
-    }
-
-    // a wide cone aimed where the player stood when it appeared
-    private static AttackDefinition createSweepingFang()
-    {
-        return new AttackDefinition("Sweeping Fang", Targeting.SNAPSHOT_PLAYER,
-                                    (origin, target, random) ->
-                                        List.of(new ConeShape(origin,
-                                                              target.subtract(origin).angle(),
-                                                              FANG_HALF_ANGLE,
-                                                              FANG_RANGE)),
-                                    30.0, 1.7, 0.0, 0.6);
-    }
-
-    // a line aimed where the player stood when it appeared
-    private static AttackDefinition createPiercingRay()
-    {
-        return new AttackDefinition("Piercing Ray", Targeting.SNAPSHOT_PLAYER,
-                                    (origin, target, random) ->
-                                        List.of(new LineShape(origin,
-                                                              target.subtract(origin).angle(),
-                                                              RAY_LENGTH,
-                                                              RAY_HALF_WIDTH)),
-                                    25.0, 1.5, 0.0, 0.5);
-    }
-
-    // several circles at random spots: the player must find a gap
-    private static AttackDefinition createMeteorScatter(final CircularArena arena)
-    {
-        return new AttackDefinition("Meteor Scatter", Targeting.FIXED,
-                                    (origin, target, random) -> randomCircles(arena, random),
-                                    30.0, 2.2, 0.0, 0.8);
-    }
-
-    private static List<AttackShape> randomCircles(final CircularArena arena,
-                                                   final Random        random)
-    {
-        final List<AttackShape> circles;
-
-        circles = new ArrayList<>();
-
-        for(int i = 0; i < METEOR_COUNT; i++)
-        {
-            final double angle;
-            final double distance;
-
-            angle = random.nextDouble() * 2.0 * Math.PI;
-            // square root spreads points evenly over the area instead of
-            // bunching them near the centre
-            distance = Math.sqrt(random.nextDouble()) * arena.getRadius() * METEOR_SPREAD;
-
-            circles.add(new CircleShape(arena.getCenter().add(Vector2.fromAngle(angle).multiply(distance)),
-                                        METEOR_RADIUS));
-        }
-
-        return circles;
+        return new BossDefinition(SENTINEL_NAME,
+                                  GameConfig.BOSS_MAX_HEALTH,
+                                  GameConfig.BOSS_HITBOX_RADIUS,
+                                  GameConfig.BOSS_VISUAL_RADIUS,
+                                  GameConfig.BOSS_OPENING_DELAY,
+                                  SENTINEL_COLOR,
+                                  List.of(phase));
     }
 }

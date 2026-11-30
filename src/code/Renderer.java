@@ -39,10 +39,12 @@ public class Renderer
     private static final Color  FRIENDLY_FLASH         = Color.web("#4fc3f7");
     private static final double HOSTILE_FLASH_OPACITY  = 0.55;
     private static final double FRIENDLY_FLASH_OPACITY = 0.35;
-    private static final Color  BOSS_COLOR             = Color.web("#5b2b3c");
-    private static final Color  BOSS_EDGE_COLOR        = Color.web("#d0587a");
     private static final Color  BOSS_EYE_COLOR         = Color.web("#ffd166");
-    private static final Color  HITBOX_COLOR           = Color.web("#d0587a", 0.5);
+    private static final Color  HITBOX_COLOR           = Color.web("#ffffff", 0.3);
+    private static final Color  TRANSITION_GLOW        = Color.web("#ffb057");
+    private static final Color  BURN_RING_COLOR        = Color.web("#ff8a1f");
+    private static final Color  VULNERABLE_RING_COLOR  = Color.web("#ff4f7a");
+    private static final Color  SLOW_RING_COLOR        = Color.web("#6fa8ff");
     private static final Color  PLAYER_COLOR           = Color.web("#4fc3f7");
     private static final Color  PLAYER_EDGE_COLOR      = Color.web("#0d47a1");
     private static final Color  SHIELD_COLOR           = Color.web("#80deea", 0.8);
@@ -63,6 +65,11 @@ public class Renderer
     private static final double POINTER_LENGTH         = 14.0;
     private static final double POINTER_GAP            = 4.0;
     private static final double INVULNERABLE_OPACITY   = 0.45;
+    private static final double GLOW_GAP               = 10.0;
+    private static final double GLOW_WIDTH             = 6.0;
+    private static final double GLOW_PULSES            = 5.0;
+    private static final double STATUS_RING_GAP        = 4.0;
+    private static final double STATUS_RING_WIDTH      = 2.0;
     private static final double FULL_CIRCLE_DEGREES    = 360.0;
     private static final int    FLOOR_RINGS            = 3;
     private static final Font   TEXT_FONT              = Font.font("SansSerif", FontWeight.BOLD, 18);
@@ -223,17 +230,35 @@ public class Renderer
         graphics.restore();
     }
 
-    // the boss's eye looks at the player, so it is clear who it is facing
+    /*
+     * The boss is drawn in its own colour. Its eye looks at the player, so
+     * it is clear who it is facing, and it glows and pulses during a phase
+     * transition, while it cannot be damaged.
+     */
     private void drawBoss(final Boss    boss,
                           final Vector2 playerPosition)
     {
+        final Color   color;
         final Vector2 toPlayer;
         final Vector2 eye;
 
-        graphics.setFill(BOSS_COLOR);
+        color = Color.web(boss.getDefinition().getColor());
+
+        if(boss.isTransitioning())
+        {
+            final double pulse;
+
+            pulse = (Math.sin(boss.getTransitionProgress() * GLOW_PULSES * 2.0 * Math.PI) + 1.0) / 2.0;
+
+            graphics.setStroke(fade(TRANSITION_GLOW, 0.3 + 0.5 * pulse));
+            graphics.setLineWidth(GLOW_WIDTH);
+            strokeCircle(boss.getPosition(), boss.getVisualRadius() + GLOW_GAP * (1.0 + pulse));
+        }
+
+        graphics.setFill(color);
         fillCircle(boss.getPosition(), boss.getVisualRadius());
 
-        graphics.setStroke(BOSS_EDGE_COLOR);
+        graphics.setStroke(color.brighter().brighter());
         graphics.setLineWidth(BODY_EDGE_WIDTH);
         strokeCircle(boss.getPosition(), boss.getVisualRadius());
 
@@ -293,7 +318,39 @@ public class Renderer
             strokeCircle(position, player.getRadius() + SHIELD_GAP);
         }
 
+        drawStatusRings(player);
         graphics.setGlobalAlpha(1.0);
+    }
+
+    // one thin coloured ring per status effect, outside the shield ring
+    private void drawStatusRings(final Combatant combatant)
+    {
+        double radius;
+
+        radius = combatant.getRadius() + SHIELD_GAP + STATUS_RING_GAP;
+        graphics.setLineWidth(STATUS_RING_WIDTH);
+
+        for(final StatusEffect effect : combatant.getStatusEffects().getAll())
+        {
+            graphics.setStroke(statusColor(effect.getType()));
+            strokeCircle(combatant.getPosition(), radius);
+            radius += STATUS_RING_GAP;
+        }
+    }
+
+    private static Color statusColor(final StatusType type)
+    {
+        switch(type)
+        {
+            case BURN:
+                return BURN_RING_COLOR;
+
+            case VULNERABLE:
+                return VULNERABLE_RING_COLOR;
+
+            default:
+                return SLOW_RING_COLOR;
+        }
     }
 
     private void drawTexts(final List<FloatingText> texts)

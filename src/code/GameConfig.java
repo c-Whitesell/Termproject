@@ -107,7 +107,7 @@ public final class GameConfig
     public static final double GCD_QUEUE_WINDOW_SECONDS = 0.3;
 
     /**
-     * Radius of the test boss's hitbox.
+     * Radius of the test boss's hitbox (the Training Sentinel, defined in code).
      */
     public static final double BOSS_HITBOX_RADIUS = 48.0;
 
@@ -125,6 +125,16 @@ public final class GameConfig
      * How long the boss waits before its first attack.
      */
     public static final double BOSS_OPENING_DELAY = 2.0;
+
+    /**
+     * How long a boss pauses (and cannot be damaged) between two phases.
+     */
+    public static final double PHASE_TRANSITION_SECONDS = 2.5;
+
+    /**
+     * The data file of the first boss, relative to the project folder.
+     */
+    public static final String FIRST_BOSS_FILE = "src/resources/bosses/ember_warden.txt";
 
     /**
      * Smallest window width allowed.

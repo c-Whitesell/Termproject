@@ -1,15 +1,16 @@
 /**
- * Anything in the arena that has health and a round hitbox and can be hurt:
- * the player and the bosses.
+ * Anything in the arena that has health, a round hitbox and status effects,
+ * and can be hurt: the player and the bosses.
  *
  * @author Connor Whitesell
  * @version 1.0
  */
 public abstract class Combatant
 {
-    private final Health health;
-    private final double radius;
-    private Vector2      position;
+    private final Health        health;
+    private final StatusEffects statusEffects;
+    private final double        radius;
+    private Vector2             position;
 
     /**
      * Builds a combatant at full health.
@@ -33,21 +34,62 @@ public abstract class Combatant
             throw new IllegalArgumentException("The radius must be positive");
         }
 
-        this.position = position;
-        this.radius   = radius;
-        this.health   = new Health(maxHealth);
+        this.position      = position;
+        this.radius        = radius;
+        this.health        = new Health(maxHealth);
+        this.statusEffects = new StatusEffects();
     }
 
     /**
-     * Takes damage straight from health. Subclasses can override this to
-     * apply shields, dodging or other defences first.
+     * Takes damage from health, made bigger by Vulnerable. Subclasses can
+     * override this to apply shields, dodging or other defences.
      *
      * @param amount the incoming damage
      * @return the hit points actually lost
      */
     public double takeDamage(final double amount)
     {
-        return health.damage(amount);
+        return health.damage(amount * statusEffects.getDamageTakenMultiplier());
+    }
+
+    /**
+     * Applies a status effect, replacing any effect of the same kind.
+     *
+     * @param effect the effect
+     */
+    public void applyStatus(final StatusEffect effect)
+    {
+        statusEffects.apply(effect);
+    }
+
+    /**
+     * Ages the status effects. Burn damage goes straight to health: it
+     * ignores shields and dodging, so a burn has to be avoided, not dodged
+     * after the fact.
+     *
+     * @param seconds the time that has passed
+     * @return the hit points lost to burns during this time
+     */
+    public double updateStatusEffects(final double seconds)
+    {
+        final double damage;
+
+        damage = statusEffects.update(seconds);
+
+        if(damage > 0.0)
+        {
+            return health.damage(damage);
+        }
+
+        return 0.0;
+    }
+
+    /**
+     * @return the active status effects
+     */
+    public StatusEffects getStatusEffects()
+    {
+        return statusEffects;
     }
 
     /**

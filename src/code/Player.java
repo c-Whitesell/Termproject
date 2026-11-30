@@ -90,11 +90,13 @@ public class Player extends Combatant
      * {@inheritDoc}
      *
      * Does nothing while the player is invulnerable from a dodge. Otherwise
-     * the shield soaks up damage before health does.
+     * Vulnerable makes the damage bigger, then the shield soaks up what it
+     * can before health takes the rest.
      */
     @Override
     public double takeDamage(final double amount)
     {
+        final double increased;
         final double absorbed;
 
         if(isInvulnerable())
@@ -102,10 +104,11 @@ public class Player extends Combatant
             return 0.0;
         }
 
-        absorbed = Math.min(shield, amount);
-        shield  -= absorbed;
+        increased = amount * getStatusEffects().getDamageTakenMultiplier();
+        absorbed  = Math.min(shield, increased);
+        shield   -= absorbed;
 
-        return super.takeDamage(amount - absorbed);
+        return getHealth().damage(increased - absorbed);
     }
 
     /**
@@ -234,7 +237,9 @@ public class Player extends Combatant
         }
         else
         {
-            velocity = moveDirection.multiply(GameConfig.PLAYER_SPEED);
+            // a slow affects walking but not the dodge dash
+            velocity = moveDirection.multiply(GameConfig.PLAYER_SPEED *
+                                              getStatusEffects().getSpeedMultiplier());
         }
 
         moved = pushOutOf(world.getBoss(), getPosition().add(velocity.multiply(seconds)));

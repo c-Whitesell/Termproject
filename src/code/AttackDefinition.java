@@ -9,6 +9,8 @@
  * 3. resolve   - anyone standing in a zone is hit
  * 4. recovery  - the boss waits recoverySeconds before its next attack
  *
+ * An attack may also apply a status effect to anyone it hits.
+ *
  * A definition is never changed; each use of it creates an ActiveAttack.
  *
  * @author Connor Whitesell
@@ -23,6 +25,31 @@ public class AttackDefinition
     private final double       windupSeconds;
     private final double       lockSeconds;
     private final double       recoverySeconds;
+    private final StatusEffect effect;
+
+    /**
+     * Builds an attack definition with no status effect.
+     *
+     * @param name            the name shown while the boss casts it
+     * @param targeting       how the attack is aimed
+     * @param shapes          builds the zones
+     * @param damage          damage to anyone standing in a zone
+     * @param windupSeconds   how long the telegraph is shown before it lands
+     * @param lockSeconds     for TRACK_PLAYER, how long before landing it
+     *                        stops following the player; ignored otherwise
+     * @param recoverySeconds how long the boss waits afterwards
+     * @throws IllegalArgumentException as for the full constructor
+     */
+    public AttackDefinition(final String       name,
+                            final Targeting    targeting,
+                            final ShapeFactory shapes,
+                            final double       damage,
+                            final double       windupSeconds,
+                            final double       lockSeconds,
+                            final double       recoverySeconds)
+    {
+        this(name, targeting, shapes, damage, windupSeconds, lockSeconds, recoverySeconds, null);
+    }
 
     /**
      * Builds an attack definition.
@@ -35,6 +62,7 @@ public class AttackDefinition
      * @param lockSeconds     for TRACK_PLAYER, how long before landing it
      *                        stops following the player; ignored otherwise
      * @param recoverySeconds how long the boss waits afterwards
+     * @param effect          the status effect given to anyone hit, or null for none
      * @throws IllegalArgumentException if a value is null, a number is
      *                                  negative, the wind-up is not positive or
      *                                  the lock is longer than the wind-up
@@ -45,7 +73,8 @@ public class AttackDefinition
                             final double       damage,
                             final double       windupSeconds,
                             final double       lockSeconds,
-                            final double       recoverySeconds)
+                            final double       recoverySeconds,
+                            final StatusEffect effect)
     {
         if(name == null || targeting == null || shapes == null)
         {
@@ -65,6 +94,51 @@ public class AttackDefinition
         this.windupSeconds   = windupSeconds;
         this.lockSeconds     = lockSeconds;
         this.recoverySeconds = recoverySeconds;
+        this.effect          = effect;
+    }
+
+    /**
+     * Makes a faster or slower version of this attack, e.g. for a later
+     * boss phase. Damage and shapes stay the same.
+     *
+     * @param pace what every timing is multiplied by (below 1 is faster)
+     * @return the new definition
+     * @throws IllegalArgumentException if pace is not positive
+     */
+    public AttackDefinition withPace(final double pace)
+    {
+        if(pace <= 0.0)
+        {
+            throw new IllegalArgumentException("The pace must be positive");
+        }
+
+        return new AttackDefinition(name, targeting, shapes, damage,
+                                    windupSeconds * pace,
+                                    lockSeconds * pace,
+                                    recoverySeconds * pace,
+                                    effect);
+    }
+
+    /**
+     * @return true if the attack applies a status effect
+     */
+    public boolean hasEffect()
+    {
+        return effect != null;
+    }
+
+    /**
+     * @return a fresh copy of the status effect to apply to someone who was
+     *         hit, or null if the attack has none
+     */
+    public StatusEffect createEffect()
+    {
+        if(effect == null)
+        {
+            return null;
+        }
+
+        return effect.freshCopy();
     }
 
     /**

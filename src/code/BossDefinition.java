@@ -1,0 +1,131 @@
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+/**
+ * Everything needed to build a boss: its name, size, health and phases.
+ * A definition is loaded once (from code or a data file) and builds a fresh
+ * Boss each time the encounter starts.
+ *
+ * @author Connor Whitesell
+ * @version 1.0
+ */
+public class BossDefinition
+{
+    private final String          name;
+    private final double          maxHealth;
+    private final double          hitboxRadius;
+    private final double          visualRadius;
+    private final double          openingDelay;
+    private final String          color;
+    private final List<BossPhase> phases;
+
+    /**
+     * Builds a boss definition.
+     *
+     * @param name         the boss's name
+     * @param maxHealth    its maximum hit points
+     * @param hitboxRadius the radius of its hitbox
+     * @param visualRadius the radius it is drawn at
+     * @param openingDelay seconds before its first attack
+     * @param color        its colour as a web colour, e.g. "#b5452b"
+     * @param phases       its phases, starting with the one at full health
+     * @throws IllegalArgumentException if a value is null, there are no
+     *                                  phases, or the first phase does not start
+     *                                  at full health
+     */
+    public BossDefinition(final String          name,
+                          final double          maxHealth,
+                          final double          hitboxRadius,
+                          final double          visualRadius,
+                          final double          openingDelay,
+                          final String          color,
+                          final List<BossPhase> phases)
+    {
+        if(name == null || color == null || phases == null || phases.isEmpty())
+        {
+            throw new IllegalArgumentException("A boss needs a name, a colour and at least one phase");
+        }
+
+        if(phases.get(0).getHealthThreshold() < 1.0)
+        {
+            throw new IllegalArgumentException("The first phase of " + name +
+                                               " must start at full health (1.0)");
+        }
+
+        this.name         = name;
+        this.maxHealth    = maxHealth;
+        this.hitboxRadius = hitboxRadius;
+        this.visualRadius = visualRadius;
+        this.openingDelay = openingDelay;
+        this.color        = color;
+        this.phases       = new ArrayList<>(phases);
+    }
+
+    /**
+     * Builds a fresh boss from this definition.
+     *
+     * @param position where the boss stands
+     * @return the boss, at full health and in its first phase
+     */
+    public Boss createBoss(final Vector2 position)
+    {
+        return new Boss(this, position);
+    }
+
+    /**
+     * @return the boss's name
+     */
+    public String getName()
+    {
+        return name;
+    }
+
+    /**
+     * @return its maximum hit points
+     */
+    public double getMaxHealth()
+    {
+        return maxHealth;
+    }
+
+    /**
+     * @return the radius of its hitbox
+     */
+    public double getHitboxRadius()
+    {
+        return hitboxRadius;
+    }
+
+    /**
+     * @return the radius it is drawn at
+     */
+    public double getVisualRadius()
+    {
+        return visualRadius;
+    }
+
+    /**
+     * @return seconds before its first attack
+     */
+    public double getOpeningDelay()
+    {
+        return openingDelay;
+    }
+
+    /**
+     * @return its colour as a web colour
+     */
+    public String getColor()
+    {
+        return color;
+    }
+
+    /**
+     * @return its phases, in order (read-only)
+     */
+    public List<BossPhase> getPhases()
+    {
+        return Collections.unmodifiableList(phases);
+    }
+}

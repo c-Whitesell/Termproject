@@ -1,5 +1,3 @@
-import java.util.List;
-
 /**
  * Builds the player's abilities. For now this is the fixed starting kit:
  * three GCD abilities, one offensive oGCD and one defensive oGCD, with the
@@ -13,7 +11,7 @@ public final class AbilityLibrary
     private static final double BOLT_DAMAGE          = 30.0;
     private static final double CLEAVE_DAMAGE        = 45.0;
     private static final double CLEAVE_RANGE         = 110.0;
-    private static final double CLEAVE_HALF_ANGLE    = Math.toRadians(55.0);
+    private static final double CLEAVE_HALF_ANGLE    = 55.0;
     private static final double LANCE_DAMAGE         = 36.0;
     private static final double LANCE_LENGTH         = 420.0;
     private static final double LANCE_HALF_WIDTH     = 16.0;
@@ -62,11 +60,7 @@ public final class AbilityLibrary
     public static Ability createCleave()
     {
         return new AreaStrikeAbility("Cleave", "Cleave", AbilityType.GCD, 0.0, CLEAVE_DAMAGE,
-                                     (origin, target, random) ->
-                                         List.of(new ConeShape(origin,
-                                                               target.subtract(origin).angle(),
-                                                               CLEAVE_HALF_ANGLE,
-                                                               CLEAVE_RANGE)));
+                                     ShapeFactories.coneTowardTarget(CLEAVE_HALF_ANGLE, CLEAVE_RANGE));
     }
 
     /**
@@ -75,11 +69,7 @@ public final class AbilityLibrary
     public static Ability createLance()
     {
         return new AreaStrikeAbility("Piercing Lance", "Lance", AbilityType.GCD, 0.0, LANCE_DAMAGE,
-                                     (origin, target, random) ->
-                                         List.of(new LineShape(origin,
-                                                               target.subtract(origin).angle(),
-                                                               LANCE_LENGTH,
-                                                               LANCE_HALF_WIDTH)));
+                                     ShapeFactories.lineTowardTarget(LANCE_LENGTH, LANCE_HALF_WIDTH));
     }
 
     /**
