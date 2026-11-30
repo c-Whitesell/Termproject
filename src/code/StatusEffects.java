@@ -76,6 +76,20 @@ public class StatusEffects
     }
 
     /**
+     * @param type a kind of effect
+     * @return the strength of that effect, or 0 if it is not active
+     */
+    public double getStrength(final StatusType type)
+    {
+        if(has(type))
+        {
+            return effects.get(type).getStrength();
+        }
+
+        return 0.0;
+    }
+
+    /**
      * @return what incoming damage is multiplied by: 1.0 normally, more
      *         while vulnerable
      */

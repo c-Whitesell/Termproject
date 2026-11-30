@@ -8,6 +8,9 @@
  * - A GCD ability pressed shortly before the GCD is over is queued and fires
  *   the moment it is ready, so the player does not have to time presses
  *   perfectly.
+ * - GCD combos: if a GCD ability lists the previous GCD as its combo step
+ *   (e.g. Lance after Bolt) and the combo window is still open, it gets its
+ *   combo bonus. Any other GCD, or waiting too long, breaks the combo.
  *
  * Movement and dodging are not affected by any of this.
  *
@@ -26,9 +29,12 @@ public class AbilityBar
     private final Ability[] slots;
     private final Cooldown  globalCooldown;
     private final double    queueWindowSeconds;
+    private final Cooldown  comboWindow;
     private int             queuedSlot;
     private double          gcdMultiplier;
     private double          cooldownMultiplier;
+    private String          lastGcdId;
+    private int             comboStep;
 
     /**
      * Builds an empty bar.
@@ -46,6 +52,36 @@ public class AbilityBar
         this.queuedSlot         = NOTHING_QUEUED;
         this.gcdMultiplier      = 1.0;
         this.cooldownMultiplier = 1.0;
+        this.comboWindow        = new Cooldown(GameConfig.COMBO_WINDOW_SECONDS);
+        this.lastGcdId          = null;
+        this.comboStep          = 0;
+    }
+
+    /**
+     * @param ability an ability
+     * @return true if using it now would continue the current combo
+     */
+    public boolean isNextInCombo(final Ability ability)
+    {
+        return ability != null &&
+               ability.getType() == AbilityType.GCD &&
+               ability.getComboPreviousId() != null &&
+               !comboWindow.isReady() &&
+               ability.getComboPreviousId().equals(lastGcdId);
+    }
+
+    /**
+     * @return how many steps the current combo has (1 after its first
+     *         ability), or 0 when no combo is open
+     */
+    public int getComboStep()
+    {
+        if(comboWindow.isReady())
+        {
+            return 0;
+        }
+
+        return comboStep;
     }
 
     /**
@@ -65,7 +101,10 @@ public class AbilityBar
     public void resetCooldowns()
     {
         globalCooldown.start(0.0);
+        comboWindow.start(0.0);
         queuedSlot = NOTHING_QUEUED;
+        lastGcdId  = null;
+        comboStep  = 0;
 
         for(final Ability ability : slots)
         {
@@ -199,6 +238,7 @@ public class AbilityBar
                        final Player    user)
     {
         globalCooldown.update(seconds);
+        comboWindow.update(seconds);
 
         for(final Ability ability : slots)
         {
@@ -226,9 +266,33 @@ public class AbilityBar
                                 final GameWorld world,
                                 final Player    user)
     {
+        final boolean combo;
+
+        combo = isNextInCombo(ability);
         globalCooldown.start(globalCooldown.getDuration() * gcdMultiplier);
         queuedSlot = NOTHING_QUEUED;
+
+        // the bonus is only switched on while this one use happens
+        ability.setComboActive(combo);
         use(ability, world, user);
+        ability.setComboActive(false);
+
+        if(combo)
+        {
+            comboStep++;
+
+            if(world != null)
+            {
+                world.announce("Combo " + comboStep + "!");
+            }
+        }
+        else
+        {
+            comboStep = 1;
+        }
+
+        lastGcdId = ability.getId();
+        comboWindow.start();
     }
 
     private boolean activateOffGlobal(final Ability   ability,

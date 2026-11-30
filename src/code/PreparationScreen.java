@@ -178,7 +178,8 @@ public class PreparationScreen extends MenuScreen
                 ability = AbilityLibrary.create(loadout.get(slot));
                 line    = UiStyles.label(String.format("%d. %s (%s, %s): %s", slot + 1, ability.getName(),
                                                        ability.getType(), ability.getCategory().getLabel(),
-                                                       ability.describe()), UiStyles.SMALL);
+                                                       ability.describe() + ability.describeCombo()),
+                                                       UiStyles.SMALL);
                 review.getChildren().add(line);
             }
         }

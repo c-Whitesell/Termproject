@@ -6,6 +6,7 @@ import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
@@ -13,8 +14,8 @@ import javafx.scene.layout.VBox;
  * The screen between two bosses, kept to one page:
  * 1. what was earned and how much health was recovered
  * 2. three reward cards (pick one), with a limited number of rerolls
- * 3. the six-slot loadout and a list of owned abilities
- * 4. the next boss and a hint about it
+ * 3. the six-slot loadout and a (scrolling) list of owned abilities
+ * 4. the build's synergies, next to the next boss and a hint about it
  * 5. a Continue button, enabled once a reward has been picked
  *
  * The screen only shows the run and passes the player's choices to
@@ -26,7 +27,10 @@ import javafx.scene.layout.VBox;
 public class IntermissionScreen extends MenuScreen
 {
     private static final double PANEL_WIDTH  = 960.0;
-    private static final double PANEL_Y      = 24.0;
+    private static final double PANEL_Y      = 12.0;
+    private static final double OWNED_HEIGHT = 96.0;
+    private static final double COLUMN_WIDTH = 440.0;
+    private static final String CLEAR_STYLE  = "-fx-background: transparent; -fx-background-color: transparent;";
     private static final double CARD_WIDTH   = 280.0;
     private static final double CARD_HEIGHT  = 120.0;
     private static final double SPACING      = 10.0;
@@ -40,6 +44,7 @@ public class IntermissionScreen extends MenuScreen
     private final Button                 rerollButton;
     private final HBox                   loadoutRow;
     private final VBox                   ownedList;
+    private final Label                  synergies;
     private final Label                  nextBoss;
     private final Button                 continueButton;
     private final List<ComboBox<String>> slotBoxes;
@@ -58,6 +63,10 @@ public class IntermissionScreen extends MenuScreen
     {
         super(PANEL_WIDTH, PANEL_Y);
 
+        final ScrollPane ownedScroll;
+        final VBox       synergyColumn;
+        final VBox       bossColumn;
+
         this.session     = session;
         this.slotBoxes   = new ArrayList<>();
         this.refreshing  = false;
@@ -69,6 +78,7 @@ public class IntermissionScreen extends MenuScreen
         rerollButton   = UiStyles.button("", this::reroll);
         loadoutRow     = new HBox(SPACING / 2.0);
         ownedList      = new VBox(2.0);
+        synergies      = UiStyles.label("", UiStyles.SMALL);
         nextBoss       = UiStyles.label("", UiStyles.TEXT);
         continueButton = UiStyles.button("Continue", session::continueToNextBoss);
 
@@ -77,6 +87,18 @@ public class IntermissionScreen extends MenuScreen
             loadoutRow.getChildren().add(buildSlotBox(slot));
         }
 
+        // a long list of owned abilities scrolls instead of pushing the panel off screen
+        ownedScroll = new ScrollPane(ownedList);
+        ownedScroll.setPrefViewportHeight(OWNED_HEIGHT);
+        ownedScroll.setFitToWidth(true);
+        ownedScroll.setFocusTraversable(false);
+        ownedScroll.setStyle(CLEAR_STYLE);
+
+        synergies.setPrefWidth(COLUMN_WIDTH);
+        nextBoss.setPrefWidth(COLUMN_WIDTH);
+        synergyColumn = new VBox(4.0, UiStyles.label("Synergies", UiStyles.HEADING), synergies);
+        bossColumn    = new VBox(4.0, UiStyles.label("Next boss", UiStyles.HEADING), nextBoss);
+
         getPanel().getChildren().addAll(title,
                                         earned,
                                         UiStyles.label("Choose a reward", UiStyles.HEADING),
@@ -84,9 +106,8 @@ public class IntermissionScreen extends MenuScreen
                                         rerollButton,
                                         UiStyles.label("Loadout (keys 1-6)", UiStyles.HEADING),
                                         loadoutRow,
-                                        ownedList,
-                                        UiStyles.label("Next boss", UiStyles.HEADING),
-                                        nextBoss,
+                                        ownedScroll,
+                                        new HBox(SPACING * 2.0, synergyColumn, bossColumn),
                                         continueButton);
     }
 
@@ -286,7 +307,25 @@ public class IntermissionScreen extends MenuScreen
             ownedList.getChildren().add(UiStyles.label(describeOwned(ability, run), UiStyles.SMALL));
         }
 
+        synergies.setText(describeSynergies(run));
+
         refreshing = false;
+    }
+
+    // the build's synergies, or a pointer to where they come from
+    private static String describeSynergies(final RunState run)
+    {
+        final List<String> lines;
+
+        lines = SynergyGuide.describe(run);
+
+        if(lines.isEmpty())
+        {
+            return "None yet. Synergy passives (marked \"Synergy\" on reward cards) make your abilities " +
+                   "set each other off. Combo: Arcane Bolt, then Piercing Lance, then Cleave or Flame Wave.";
+        }
+
+        return String.join("\n", lines);
     }
 
     // e.g. "Arcane Bolt   Lv 2   GCD, Damage   (slot 1)   Fires a projectile for 38 damage."
@@ -309,6 +348,6 @@ public class IntermissionScreen extends MenuScreen
 
         return String.format("%s   Lv %d   %s, %s   (%s)   %s",
                              ability.getDisplayName(), ability.getLevel(), ability.getType(),
-                             ability.getCategory().getLabel(), where, ability.describe());
+                             ability.getCategory().getLabel(), where, ability.describe() + ability.describeCombo());
     }
 }

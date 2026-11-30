@@ -563,7 +563,7 @@ public class Renderer
     {
         if(flash > 0.0)
         {
-            graphics.setEffect(new ColorAdjust(0.0, 0.0, 0.8 * flash, 0.0));
+            graphics.setEffect(new ColorAdjust(0.0, 0.0, 0.45 * flash, 0.0));
         }
 
         graphics.drawImage(sprite, center.getX() - size / 2.0, center.getY() - size / 2.0, size, size);

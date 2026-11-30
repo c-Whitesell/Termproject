@@ -7,6 +7,9 @@ import java.util.List;
  * A run starts with the five starting abilities equipped. The others are
  * offered as rewards, but only once they are unlocked (see UnlockCatalog).
  *
+ * GCD combo: Arcane Bolt, then Piercing Lance (40% stronger), then Cleave
+ * (80% stronger) or Flame Wave (60% stronger) as the finisher.
+ *
  * @author Connor Whitesell
  * @version 1.0
  */
@@ -172,6 +175,7 @@ public final class AbilityLibrary
         cleave.addEvolutionOption(new Evolution("Bloodletter", "Each hit restores 5 health.")
                                       .withHealOnHit(5.0));
 
+        cleave.setCombo(LANCE, "Piercing Lance", 1.8);
         cleave.setUseEvent(GameEvent.ABILITY_SLASH);
 
         return cleave;
@@ -189,6 +193,7 @@ public final class AbilityLibrary
         lance.addEvolutionOption(new Evolution("Railgun", "Hits 70% harder.")
                                      .withPower(1.7));
 
+        lance.setCombo(BOLT, "Arcane Bolt", 1.4);
         lance.setUseEvent(GameEvent.ABILITY_BEAM);
 
         return lance;
@@ -237,6 +242,7 @@ public final class AbilityLibrary
         wave.addEvolutionOption(new Evolution("Wildfire", "The burn is twice as strong and lasts longer.")
                                     .withOnHitEffect(new StatusEffect(StatusType.BURN, 10.0, 5.0)));
 
+        wave.setCombo(LANCE, "Piercing Lance", 1.6);
         wave.setUseEvent(GameEvent.ABILITY_FIRE);
 
         return wave;

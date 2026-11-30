@@ -118,6 +118,11 @@ public class RunSummaryScreen extends MenuScreen
             text.append("Passives: ").append(passives);
         }
 
+        for(final String synergy : SynergyGuide.describe(run))
+        {
+            text.append("\n").append(synergy);
+        }
+
         return text.toString();
     }
 

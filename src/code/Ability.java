@@ -15,6 +15,10 @@ import java.util.List;
  * rules are not handled here but by AbilityBar, so every ability follows the
  * same GCD and oGCD rules.
  *
+ * A GCD ability can be a combo step: used straight after a given GCD
+ * ability, it is stronger (e.g. Bolt, then Lance, then Cleave). AbilityBar
+ * tracks the combo and switches the bonus on while the ability is used.
+ *
  * @author Connor Whitesell
  * @version 1.0
  */
@@ -37,6 +41,10 @@ public abstract class Ability
     private final List<Evolution> evolutionOptions;
     private StatusEffect          baseOnHitEffect;
     private GameEvent             useEvent;
+    private String                comboPreviousId;
+    private String                comboPreviousName;
+    private double                comboPower;
+    private boolean               comboActive;
     private int                   level;
     private Evolution             evolution;
 
@@ -64,17 +72,21 @@ public abstract class Ability
             throw new IllegalArgumentException("The id, names, type and category must not be null");
         }
 
-        this.id               = id;
-        this.name             = name;
-        this.shortName        = shortName;
-        this.type             = type;
-        this.category         = category;
-        this.cooldown         = new Cooldown(cooldownSeconds);
-        this.evolutionOptions = new ArrayList<>();
-        this.baseOnHitEffect  = null;
-        this.useEvent         = GameEvent.ABILITY_USED;
-        this.level            = 1;
-        this.evolution        = null;
+        this.id                = id;
+        this.name              = name;
+        this.shortName         = shortName;
+        this.type              = type;
+        this.category          = category;
+        this.cooldown          = new Cooldown(cooldownSeconds);
+        this.evolutionOptions  = new ArrayList<>();
+        this.baseOnHitEffect   = null;
+        this.useEvent          = GameEvent.ABILITY_USED;
+        this.comboPreviousId   = null;
+        this.comboPreviousName = null;
+        this.comboPower        = 1.0;
+        this.comboActive       = false;
+        this.level             = 1;
+        this.evolution         = null;
     }
 
     /**
@@ -140,6 +152,64 @@ public abstract class Ability
     }
 
     /**
+     * Makes this ability a combo step: used straight after the given GCD
+     * ability, it is stronger.
+     *
+     * @param previousId   the id of the ability that must come just before
+     * @param previousName that ability's name, for descriptions
+     * @param power        what the ability's power is multiplied by in the combo
+     * @throws IllegalArgumentException if a name is null or power is below 1
+     */
+    public void setCombo(final String previousId,
+                         final String previousName,
+                         final double power)
+    {
+        if(previousId == null || previousName == null || power < 1.0)
+        {
+            throw new IllegalArgumentException("A combo needs the previous ability and a bonus of at least 1");
+        }
+
+        comboPreviousId   = previousId;
+        comboPreviousName = previousName;
+        comboPower        = power;
+    }
+
+    /**
+     * @return the id of the ability this one combos from, or null if it is
+     *         not a combo step
+     */
+    public String getComboPreviousId()
+    {
+        return comboPreviousId;
+    }
+
+    /**
+     * Switches the combo bonus on or off. AbilityBar switches it on only
+     * while the ability is being used as a combo step.
+     *
+     * @param active true while the ability is used in a combo
+     */
+    public void setComboActive(final boolean active)
+    {
+        comboActive = active;
+    }
+
+    /**
+     * @return a sentence about the ability's combo, e.g. " Combo: after
+     *         Arcane Bolt, 40% stronger.", or "" if it has none
+     */
+    public String describeCombo()
+    {
+        if(comboPreviousId == null)
+        {
+            return "";
+        }
+
+        return String.format(" Combo: after %s, %d%% stronger.",
+                             comboPreviousName, Math.round((comboPower - 1.0) * 100.0));
+    }
+
+    /**
      * @return true if the ability is below its top level
      */
     public boolean canLevelUp()
@@ -198,16 +268,21 @@ public abstract class Ability
      */
     public double getPower()
     {
-        final double levelPower;
+        double power;
 
-        levelPower = 1.0 + POWER_PER_LEVEL * (level - 1);
+        power = 1.0 + POWER_PER_LEVEL * (level - 1);
 
-        if(evolution == null)
+        if(evolution != null)
         {
-            return levelPower;
+            power *= evolution.getPower();
         }
 
-        return levelPower * evolution.getPower();
+        if(comboActive)
+        {
+            power *= comboPower;
+        }
+
+        return power;
     }
 
     /**

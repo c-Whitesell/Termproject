@@ -29,10 +29,10 @@ lesson 3:   overriding
                 - Boss.java line 249 (an AttackStep, MoveStep or WaitStep is run as a ScriptStep)
                 - ActiveAttack.java line 85 (circles, donuts, cones and lines used as AttackShape)
                 - Player.java line 326 (the boss passed as a Combatant)
-                - IntermissionScreen.java line 156 (every kind of reward shown as a Reward)
+                - IntermissionScreen.java line 177 (every kind of reward shown as a Reward)
 
 lesson 4:   abstract methods
-                - Ability.java line 87 and Ability.java line 94
+                - Ability.java line 99 and Ability.java line 106
                 - AttackShape.java line 23
                 - MenuScreen.java line 74
             abstract classes
@@ -44,23 +44,23 @@ lesson 4:   abstract methods
 lesson 5:   collections
                 - StatusEffects.java line 26 (Map: one effect of each kind)
                 - InputState.java line 34 (Set of keys held down)
-                - GameWorld.java line 90 (Lists of attacks, projectiles, effects)
+                - GameWorld.java line 96 (Lists of attacks, projectiles, effects)
                 - BossLoader.java line 113 (Map of attack ids to attacks)
             iterator
-                - GameWorld.java line 368 (removes attacks that have landed while looping)
-                - GameWorld.java line 395 (removes projectiles that hit or expired)
+                - GameWorld.java line 388 (removes attacks that have landed while looping)
+                - GameWorld.java line 419 (removes projectiles that hit or expired)
 
 lesson 6:   lambda expressions
                 - ShapeFactories.java line 26 (attack shapes are lambdas)
-                - PassiveLibrary.java line 59 (what a passive does is a lambda)
+                - PassiveLibrary.java line 94 (what a passive does is a lambda)
                 - GameWindow.java line 101 (event listeners)
             method references
-                - GameWorld.java line 424
+                - GameWorld.java line 461
                 - GameSession.java line 463 (the run builds the player for each fight)
                 - BossLoader.java line 158
             nested classes
                 - Renderer.java line 736 and Renderer.java line 908 (inner classes)
-                - CombatHud.java line 449 (static nested class)
+                - CombatHud.java line 450 (static nested class)
                 - BossLoader.java line 547
                 - FloatingText.java line 13 (nested enum)
 
@@ -75,7 +75,7 @@ lesson 8:   scanner
             streams and filters
                 - Boss.java line 308 (never the same attack twice in a row)
                 - GameSession.java line 413 (only unlocked abilities)
-                - RewardGenerator.java line 108 (filter + map + forEach)
+                - RewardGenerator.java line 109 (filter + map + forEach)
                 - CombatHud.java line 232 (map + joining for the cast bar)
 
 lesson 9:   GUI

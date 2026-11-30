@@ -336,7 +336,8 @@ public class CombatHud
     {
         for(int i = 0; i < AbilityBar.NUM_SLOTS; i++)
         {
-            slots[i].update(abilities.getAbility(i), abilities.getGlobalCooldown());
+            slots[i].update(abilities.getAbility(i), abilities.getGlobalCooldown(),
+                            abilities.isNextInCombo(abilities.getAbility(i)));
         }
     }
 
@@ -452,6 +453,9 @@ public class CombatHud
         private static final Color  GCD_EDGE_COLOR  = Color.web("#4fc3f7");
         private static final Color  OGCD_EDGE_COLOR = Color.web("#ffd166");
         private static final Color  EMPTY_EDGE      = Color.web("#3a4256");
+        private static final Color  COMBO_EDGE      = Color.web("#ffe066");
+        private static final double EDGE_WIDTH      = 2.0;
+        private static final double COMBO_WIDTH     = 4.0;
         private static final Color  COVER_COLOR     = Color.web("#000000", 0.6);
         private static final String NAME_STYLE      = "-fx-text-fill: #e6e9f0; -fx-font-size: 12px;";
         private static final String KEY_STYLE       = "-fx-text-fill: #8d97ad; -fx-font-size: 11px;";
@@ -472,7 +476,7 @@ public class CombatHud
             final Label key;
 
             background = new Rectangle(SLOT_SIZE, SLOT_SIZE, SLOT_COLOR);
-            background.setStrokeWidth(2.0);
+            background.setStrokeWidth(EDGE_WIDTH);
 
             cover = new Rectangle(SLOT_SIZE, 0.0, COVER_COLOR);
 
@@ -500,8 +504,10 @@ public class CombatHud
             return node;
         }
 
+        // the next ability in a combo gets a thick gold border
         void update(final Ability  ability,
-                    final Cooldown globalCooldown)
+                    final Cooldown globalCooldown,
+                    final boolean  nextInCombo)
         {
             final Cooldown cooldown;
 
@@ -522,6 +528,16 @@ public class CombatHud
             {
                 background.setStroke(OGCD_EDGE_COLOR);
                 cooldown = ability.getCooldown();
+            }
+
+            if(nextInCombo)
+            {
+                background.setStroke(COMBO_EDGE);
+                background.setStrokeWidth(COMBO_WIDTH);
+            }
+            else
+            {
+                background.setStrokeWidth(EDGE_WIDTH);
             }
 
             name.setText(ability.getShortName());

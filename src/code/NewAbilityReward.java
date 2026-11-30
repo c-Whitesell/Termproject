@@ -34,7 +34,7 @@ public class NewAbilityReward extends Reward
     @Override
     public String getDescription()
     {
-        return ability.describe();
+        return ability.describe() + ability.describeCombo();
     }
 
     @Override

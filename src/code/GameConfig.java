@@ -217,6 +217,28 @@ public final class GameConfig
     public static final double RESULT_PAUSE_SECONDS = 2.0;
 
     /**
+     * How many triggers in a row a chain may have (e.g. crit, bonus bolt,
+     * explosion, explosion). Hits this deep cannot trigger anything more,
+     * so every chain ends.
+     */
+    public static final int MAX_CHAIN_DEPTH = 4;
+
+    /**
+     * Damage of each bonus bolt fired by Arc Surge.
+     */
+    public static final double BONUS_BOLT_DAMAGE = 15.0;
+
+    /**
+     * Radius of a Volatile Rounds explosion.
+     */
+    public static final double EXPLOSION_RADIUS = 55.0;
+
+    /**
+     * Seconds a GCD combo stays open for its next step.
+     */
+    public static final double COMBO_WINDOW_SECONDS = 8.0;
+
+    /**
      * Smallest window width allowed.
      */
     public static final double MIN_WINDOW_WIDTH = 640.0;

@@ -11,7 +11,8 @@ import java.util.stream.Collectors;
  * offered together, so evolving is a real choice between two directions.
  * The other choices are drawn at random from everything the run could still
  * use: unlocked abilities it does not own yet, level-ups, and passives
- * (synergy passives only if not already taken).
+ * (synergy passives only if not already taken, and only once the run has
+ * any passive they build on).
  *
  * @author Connor Whitesell
  * @version 1.0
@@ -106,6 +107,7 @@ public final class RewardGenerator
         PassiveLibrary.getAll()
                       .stream()
                       .filter(passive -> !passive.isUnique() || !run.hasPassive(passive.getId()))
+                      .filter(passive -> passive.isAvailableTo(run))
                       .map(PassiveReward::new)
                       .forEach(rewards::add);
     }

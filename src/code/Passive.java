@@ -5,6 +5,10 @@ import java.util.function.Consumer;
  * critical chance. What it does is given as a lambda that changes the
  * player's stats.
  *
+ * Some synergy passives only make sense once another passive is owned
+ * (Chain Reaction needs explosions to chain); those name the passive they
+ * need, and rewards only offer them once the run has it.
+ *
  * @author Connor Whitesell
  * @version 1.0
  */
@@ -15,9 +19,10 @@ public class Passive
     private final String                description;
     private final boolean               unique;
     private final Consumer<PlayerStats> effect;
+    private final String                requiredId;
 
     /**
-     * Builds a passive.
+     * Builds a passive that needs no other passive first.
      *
      * @param id          a unique id
      * @param name        the name shown on reward cards
@@ -32,6 +37,28 @@ public class Passive
                    final boolean               unique,
                    final Consumer<PlayerStats> effect)
     {
+        this(id, name, description, unique, effect, null);
+    }
+
+    /**
+     * Builds a passive that may need another passive first.
+     *
+     * @param id          a unique id
+     * @param name        the name shown on reward cards
+     * @param description what it does
+     * @param unique      true if it can only be taken once per run
+     * @param effect      changes the player's stats when taken
+     * @param requiredId  the id of a passive the run must already have
+     *                    before this one is offered, or null for none
+     * @throws IllegalArgumentException if a value other than requiredId is null
+     */
+    public Passive(final String                id,
+                   final String                name,
+                   final String                description,
+                   final boolean               unique,
+                   final Consumer<PlayerStats> effect,
+                   final String                requiredId)
+    {
         if(id == null || name == null || description == null || effect == null)
         {
             throw new IllegalArgumentException("A passive needs an id, name, description and effect");
@@ -42,6 +69,7 @@ public class Passive
         this.description = description;
         this.unique      = unique;
         this.effect      = effect;
+        this.requiredId  = requiredId;
     }
 
     /**
@@ -52,6 +80,15 @@ public class Passive
     public void applyTo(final PlayerStats stats)
     {
         effect.accept(stats);
+    }
+
+    /**
+     * @param run the current run
+     * @return true if the run has what this passive needs to be offered
+     */
+    public boolean isAvailableTo(final RunState run)
+    {
+        return requiredId == null || run.hasPassive(requiredId);
     }
 
     /**

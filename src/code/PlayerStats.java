@@ -1,7 +1,8 @@
 /**
  * The player's numbers for one run: health bonus, damage, critical hits,
- * speed, cooldowns and sustain. Passive upgrades change them; they are
- * thrown away when the run ends.
+ * speed, cooldowns, sustain, and the triggers that chain hits together
+ * (bonus bolts, explosions, combustion). Passive upgrades change them; they
+ * are thrown away when the run ends.
  *
  * @author Connor Whitesell
  * @version 1.0
@@ -23,6 +24,10 @@ public class PlayerStats
     private double damageReduction;
     private double critCooldownRefund;
     private double critChanceVsBurning;
+    private int    critBonusBolts;
+    private double explosionShare;
+    private double combustionMultiplier;
+    private double chainReactionChance;
 
     /**
      * Starts with the base values of a new run.
@@ -39,6 +44,10 @@ public class PlayerStats
         damageReduction     = 0.0;
         critCooldownRefund  = 0.0;
         critChanceVsBurning = 0.0;
+        critBonusBolts       = 0;
+        explosionShare       = 0.0;
+        combustionMultiplier = 0.0;
+        chainReactionChance  = 0.0;
     }
 
     /**
@@ -119,6 +128,72 @@ public class PlayerStats
     public void addCritChanceVsBurning(final double share)
     {
         critChanceVsBurning += share;
+    }
+
+    /**
+     * @param bolts extra bolts fired at the boss by each critical hit
+     */
+    public void addCritBonusBolts(final int bolts)
+    {
+        critBonusBolts += bolts;
+    }
+
+    /**
+     * @param share extra share of a projectile's damage dealt again as an
+     *              explosion where it hits
+     */
+    public void addExplosionShare(final double share)
+    {
+        explosionShare += share;
+    }
+
+    /**
+     * @param multiplier extra burst damage when a critical hit lands on a
+     *                   burning boss, as a multiple of the burn's damage per second
+     */
+    public void addCombustion(final double multiplier)
+    {
+        combustionMultiplier += multiplier;
+    }
+
+    /**
+     * @param chance extra chance that an explosion sets off another one; at most 1
+     */
+    public void addChainReaction(final double chance)
+    {
+        chainReactionChance = Math.min(1.0, chainReactionChance + chance);
+    }
+
+    /**
+     * @return extra bolts fired at the boss by each critical hit
+     */
+    public int getCritBonusBolts()
+    {
+        return critBonusBolts;
+    }
+
+    /**
+     * @return the share of a projectile's damage dealt again as an explosion
+     */
+    public double getExplosionShare()
+    {
+        return explosionShare;
+    }
+
+    /**
+     * @return combustion damage, as a multiple of the burn's damage per second
+     */
+    public double getCombustionMultiplier()
+    {
+        return combustionMultiplier;
+    }
+
+    /**
+     * @return the chance that an explosion sets off another one
+     */
+    public double getChainReactionChance()
+    {
+        return chainReactionChance;
     }
 
     /**

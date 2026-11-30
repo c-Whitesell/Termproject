@@ -28,7 +28,12 @@ import java.util.function.Function;
 public class GameWorld
 {
     // how far damage numbers are spread sideways so they do not overlap
-    private static final double TEXT_SPREAD = 30.0;
+    private static final double TEXT_SPREAD             = 30.0;
+    private static final double BONUS_BOLT_SPEED        = 640.0;
+    private static final double BONUS_BOLT_RADIUS       = 5.0;
+    private static final double BONUS_BOLT_LIFE_SECONDS = 1.2;
+    private static final double BONUS_BOLT_SPREAD       = 0.25;
+    private static final double CHAIN_EXPLOSION_OFFSET  = 30.0;
 
     // a CircularArena rather than any Arena, because Renderer needs its radius
     // to draw it; other shapes would each need their own drawing code
@@ -38,6 +43,7 @@ public class GameWorld
     private final Random                    random;
     private final List<ActiveAttack>        attacks;
     private final List<Projectile>          projectiles;
+    private final List<Projectile>          newProjectiles;
     private final List<AreaFlash>           flashes;
     private final List<FloatingText>        texts;
     private final List<GameEvent>           events;
@@ -89,6 +95,7 @@ public class GameWorld
         this.random         = new Random();
         this.attacks        = new ArrayList<>();
         this.projectiles    = new ArrayList<>();
+        this.newProjectiles = new ArrayList<>();
         this.flashes        = new ArrayList<>();
         this.texts          = new ArrayList<>();
         this.events         = new ArrayList<>();
@@ -117,6 +124,7 @@ public class GameWorld
 
         attacks.clear();
         projectiles.clear();
+        newProjectiles.clear();
         flashes.clear();
         texts.clear();
 
@@ -194,13 +202,15 @@ public class GameWorld
     }
 
     /**
-     * Adds a player projectile to the arena.
+     * Adds a player projectile to the arena. It starts flying on the next
+     * update, because projectiles can be fired by triggers while the list of
+     * flying projectiles is being looped over.
      *
      * @param projectile the projectile
      */
     public void addProjectile(final Projectile projectile)
     {
-        projectiles.add(projectile);
+        newProjectiles.add(projectile);
     }
 
     /**
@@ -224,8 +234,18 @@ public class GameWorld
 
         if(hit)
         {
-            damageBoss(damage, source);
+            damageBoss(damage, source, 0);
         }
+    }
+
+    /**
+     * Shows a short message above the player, e.g. "Combo 2!".
+     *
+     * @param message the message
+     */
+    public void announce(final String message)
+    {
+        addText(player.getPosition().add(0.0, -2.0 * TEXT_SPREAD), message, FloatingText.Kind.INFO);
     }
 
     /**
@@ -389,11 +409,17 @@ public class GameWorld
         }
     }
 
-    // moves projectiles; removes ones that hit the boss, leave the arena or expire
+    /*
+     * Moves projectiles; removes ones that hit the boss, leave the arena or
+     * expire. A projectile that hits explodes too if the player has Volatile
+     * Rounds.
+     */
     private void updateProjectiles(final double seconds)
     {
         final Iterator<Projectile> iterator;
 
+        projectiles.addAll(newProjectiles);
+        newProjectiles.clear();
         iterator = projectiles.iterator();
 
         while(iterator.hasNext())
@@ -405,7 +431,18 @@ public class GameWorld
 
             if(projectile.touches(boss))
             {
-                damageBoss(projectile.getDamage(), projectile.getSource());
+                final int depth;
+
+                depth = projectile.getChainDepth();
+                damageBoss(projectile.getDamage(), projectile.getSource(), depth);
+
+                if(player.getStats().getExplosionShare() > 0.0 && canTrigger(depth))
+                {
+                    explode(projectile.getPosition(),
+                            projectile.getDamage() * player.getStats().getExplosionShare(),
+                            depth + 1);
+                }
+
                 iterator.remove();
             }
             else if(projectile.isExpired() || !arena.contains(projectile.getPosition(), 0.0))
@@ -472,11 +509,16 @@ public class GameWorld
      *    boss is burning
      * 2. damage: base x damage stat x critical damage (if critical)
      * 3. on-hit effects: the ability's status effect, lifesteal, heal on hit
-     * 4. Momentum: a critical hit takes time off oGCD cooldowns
-     * Nothing here starts another hit, so there are no chains of triggers.
+     * 4. on a critical hit: Momentum shortens oGCD cooldowns, Arc Surge fires
+     *    bonus bolts, and Combustion detonates a burn
+     *
+     * Triggered hits (bonus bolts, explosions, combustion) come back through
+     * here one link deeper in the chain. A hit at MAX_CHAIN_DEPTH cannot
+     * trigger anything, so every chain ends, however many synergies combine.
      */
     private void damageBoss(final double  baseDamage,
-                            final Ability source)
+                            final Ability source,
+                            final int     depth)
     {
         final PlayerStats stats;
         final boolean     critical;
@@ -518,6 +560,89 @@ public class GameWorld
         }
 
         applyOnHitEffects(dealt, stats, source);
+
+        if(critical && canTrigger(depth))
+        {
+            fireBonusBolts(stats.getCritBonusBolts(), depth + 1);
+            combust(stats.getCombustionMultiplier(), depth + 1);
+        }
+    }
+
+    // true if a hit this deep in a chain may still set off another hit
+    private static boolean canTrigger(final int depth)
+    {
+        return depth < GameConfig.MAX_CHAIN_DEPTH;
+    }
+
+    // Arc Surge: bolts fly from the player at the boss, fanned out slightly
+    private void fireBonusBolts(final int count,
+                                final int depth)
+    {
+        final Vector2 toBoss;
+        final double  middle;
+
+        toBoss = boss.getHitboxCenter().subtract(player.getPosition()).normalize();
+        middle = (count - 1) / 2.0;
+
+        for(int i = 0; i < count; i++)
+        {
+            final Vector2 direction;
+
+            direction = toBoss.rotate((i - middle) * BONUS_BOLT_SPREAD);
+
+            addProjectile(new Projectile(player.getPosition().add(direction.multiply(player.getRadius())),
+                                         direction.multiply(BONUS_BOLT_SPEED),
+                                         BONUS_BOLT_RADIUS,
+                                         GameConfig.BONUS_BOLT_DAMAGE,
+                                         BONUS_BOLT_LIFE_SECONDS,
+                                         null,
+                                         depth));
+        }
+    }
+
+    // Combustion: a critical hit on a burning boss bursts the burn for extra damage
+    private void combust(final double multiplier,
+                         final int    depth)
+    {
+        final double burn;
+
+        burn = boss.getStatusEffects().getStrength(StatusType.BURN);
+
+        if(multiplier <= 0.0 || burn <= 0.0)
+        {
+            return;
+        }
+
+        flashes.add(new AreaFlash(List.of(new CircleShape(boss.getHitboxCenter(), boss.getVisualRadius())), true));
+        addText(boss.getHitboxCenter().add(0.0, -TEXT_SPREAD), "Combust!", FloatingText.Kind.INFO);
+        damageBoss(burn * multiplier, null, depth);
+    }
+
+    /*
+     * Volatile Rounds: an explosion where a projectile hit. With Chain
+     * Reaction it may set off another explosion close by, one link deeper.
+     */
+    private void explode(final Vector2 point,
+                         final double  damage,
+                         final int     depth)
+    {
+        final CircleShape blast;
+
+        blast = new CircleShape(point, GameConfig.EXPLOSION_RADIUS);
+        flashes.add(new AreaFlash(List.of(blast), true));
+
+        if(blast.hits(boss.getHitboxCenter(), boss.getRadius()))
+        {
+            damageBoss(damage, null, depth);
+        }
+
+        if(canTrigger(depth) && random.nextDouble() < player.getStats().getChainReactionChance())
+        {
+            final Vector2 nudge;
+
+            nudge = Vector2.fromAngle(random.nextDouble() * 2.0 * Math.PI).multiply(CHAIN_EXPLOSION_OFFSET);
+            explode(point.add(nudge), damage, depth + 1);
+        }
     }
 
     private double critChance(final PlayerStats stats,
@@ -641,16 +766,19 @@ public class GameWorld
         return true;
     }
 
-    // places the text a little to the side at random, so repeated hits stay readable
+    // places the text a little to the side and up or down at random, so
+    // many hits at once (e.g. a chain of explosions) stay readable
     private void addText(final Vector2           position,
                          final String            text,
                          final FloatingText.Kind kind)
     {
-        final double offset;
+        final double sideways;
+        final double upwards;
 
-        offset = (random.nextDouble() - 0.5) * TEXT_SPREAD;
+        sideways = (random.nextDouble() - 0.5) * TEXT_SPREAD * 2.0;
+        upwards  = (random.nextDouble() - 0.5) * TEXT_SPREAD;
 
-        texts.add(new FloatingText(position.add(offset, 0.0), text, kind));
+        texts.add(new FloatingText(position.add(sideways, upwards), text, kind));
     }
 
     private static String formatNumber(final double value)
