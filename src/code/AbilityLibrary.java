@@ -154,6 +154,8 @@ public final class AbilityLibrary
         bolt.addEvolutionOption(new Evolution("Corruption", "Bolts set the boss on fire (6 damage/s).")
                                     .withOnHitEffect(new StatusEffect(StatusType.BURN, 6.0, 4.0)));
 
+        bolt.setUseEvent(GameEvent.ABILITY_ZAP);
+
         return bolt;
     }
 
@@ -170,6 +172,8 @@ public final class AbilityLibrary
         cleave.addEvolutionOption(new Evolution("Bloodletter", "Each hit restores 5 health.")
                                       .withHealOnHit(5.0));
 
+        cleave.setUseEvent(GameEvent.ABILITY_SLASH);
+
         return cleave;
     }
 
@@ -185,6 +189,8 @@ public final class AbilityLibrary
         lance.addEvolutionOption(new Evolution("Railgun", "Hits 70% harder.")
                                      .withPower(1.7));
 
+        lance.setUseEvent(GameEvent.ABILITY_BEAM);
+
         return lance;
     }
 
@@ -198,6 +204,8 @@ public final class AbilityLibrary
         burst.addEvolutionOption(new Evolution("Cinder Shot", "Projectiles set the boss on fire (4 damage/s).")
                                      .withOnHitEffect(new StatusEffect(StatusType.BURN, 4.0, 4.0)));
 
+        burst.setUseEvent(GameEvent.ABILITY_VOLLEY);
+
         return burst;
     }
 
@@ -210,6 +218,8 @@ public final class AbilityLibrary
                                        .withPower(1.6));
         barrier.addEvolutionOption(new Evolution("Renewal", "Also restores 20 health.")
                                        .withHealOnUse(20.0));
+
+        barrier.setUseEvent(GameEvent.ABILITY_SHIELD);
 
         return barrier;
     }
@@ -227,6 +237,8 @@ public final class AbilityLibrary
         wave.addEvolutionOption(new Evolution("Wildfire", "The burn is twice as strong and lasts longer.")
                                     .withOnHitEffect(new StatusEffect(StatusType.BURN, 10.0, 5.0)));
 
+        wave.setUseEvent(GameEvent.ABILITY_FIRE);
+
         return wave;
     }
 
@@ -239,6 +251,8 @@ public final class AbilityLibrary
                                     .withPower(1.6));
         heal.addEvolutionOption(new Evolution("Quick Recovery", "Cooldown 40% shorter.")
                                     .withCooldown(0.6));
+
+        heal.setUseEvent(GameEvent.ABILITY_HEAL);
 
         return heal;
     }
@@ -256,6 +270,8 @@ public final class AbilityLibrary
         shatter.addEvolutionOption(new Evolution("Devastate", "Hits 80% harder.")
                                        .withPower(1.8));
 
+        shatter.setUseEvent(GameEvent.ABILITY_SHATTER);
+
         return shatter;
     }
 
@@ -268,6 +284,8 @@ public final class AbilityLibrary
                                     .withCooldown(0.5));
         step.addEvolutionOption(new Evolution("Mending Step", "Each blink restores 10 health.")
                                     .withHealOnUse(10.0));
+
+        step.setUseEvent(GameEvent.ABILITY_BLINK);
 
         return step;
     }

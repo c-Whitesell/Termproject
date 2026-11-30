@@ -263,7 +263,7 @@ public class AbilityBar
             return;
         }
 
-        world.recordEvent(GameEvent.ABILITY_USED);
+        world.recordEvent(ability.getUseEvent());
 
         if(ability.getHealOnUse() > 0.0)
         {

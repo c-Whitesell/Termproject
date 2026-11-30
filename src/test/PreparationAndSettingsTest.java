@@ -138,7 +138,8 @@ class PreparationAndSettingsTest
         events = world.takeEvents();
 
         assertTrue(events.contains(GameEvent.DODGE));
-        assertTrue(events.contains(GameEvent.ABILITY_USED));
+        // slot 1 holds Arcane Bolt, which has its own zap sound
+        assertTrue(events.contains(GameEvent.ABILITY_ZAP));
         assertTrue(world.takeEvents().isEmpty());
     }
 }

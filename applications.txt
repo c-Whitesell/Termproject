@@ -18,7 +18,7 @@ lesson 2:   inheritance
                 - BossLoader.java line 79 (throws it with the file and line of the mistake)
                 - GameWindow.java line 141 (caught: a broken boss file falls back to the Training Sentinel)
                 - SaveFile.java line 75 (multi-catch: a damaged save is backed up, not a crash)
-                - SoundEffects.java line 82 (no sound device: the game carries on silently)
+                - SoundEffects.java line 63 (no sound device: the game carries on silently)
                 - CircularArena.java line 25 (argument checking)
 
 lesson 3:   overriding
@@ -32,7 +32,7 @@ lesson 3:   overriding
                 - IntermissionScreen.java line 156 (every kind of reward shown as a Reward)
 
 lesson 4:   abstract methods
-                - Ability.java line 85 and Ability.java line 92
+                - Ability.java line 87 and Ability.java line 94
                 - AttackShape.java line 23
                 - MenuScreen.java line 74
             abstract classes

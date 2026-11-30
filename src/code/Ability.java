@@ -36,6 +36,7 @@ public abstract class Ability
     private final Cooldown        cooldown;
     private final List<Evolution> evolutionOptions;
     private StatusEffect          baseOnHitEffect;
+    private GameEvent             useEvent;
     private int                   level;
     private Evolution             evolution;
 
@@ -71,6 +72,7 @@ public abstract class Ability
         this.cooldown         = new Cooldown(cooldownSeconds);
         this.evolutionOptions = new ArrayList<>();
         this.baseOnHitEffect  = null;
+        this.useEvent         = GameEvent.ABILITY_USED;
         this.level            = 1;
         this.evolution        = null;
     }
@@ -110,6 +112,31 @@ public abstract class Ability
     public void setBaseOnHitEffect(final StatusEffect effect)
     {
         baseOnHitEffect = effect;
+    }
+
+    /**
+     * Sets the event recorded each time the ability is used, which decides
+     * the sound it makes (e.g. ABILITY_ZAP for a bolt).
+     *
+     * @param event one of the ABILITY_ events
+     * @throws IllegalArgumentException if event is null
+     */
+    public void setUseEvent(final GameEvent event)
+    {
+        if(event == null)
+        {
+            throw new IllegalArgumentException("The use event must not be null");
+        }
+
+        useEvent = event;
+    }
+
+    /**
+     * @return the event recorded each time the ability is used
+     */
+    public GameEvent getUseEvent()
+    {
+        return useEvent;
     }
 
     /**
