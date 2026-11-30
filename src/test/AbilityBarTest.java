@@ -136,7 +136,7 @@ class AbilityBarTest
         CountingAbility(final AbilityType type,
                         final double      cooldownSeconds)
         {
-            super("Test", "Test", type, cooldownSeconds);
+            super("test", "Test", "Test", type, AbilityCategory.DAMAGE, cooldownSeconds);
             uses = 0;
         }
 
@@ -145,6 +145,12 @@ class AbilityBarTest
                              final Player    user)
         {
             uses++;
+        }
+
+        @Override
+        public String describe()
+        {
+            return "Counts its uses.";
         }
     }
 }

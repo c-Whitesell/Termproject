@@ -27,6 +27,8 @@ public class AbilityBar
     private final Cooldown  globalCooldown;
     private final double    queueWindowSeconds;
     private int             queuedSlot;
+    private double          gcdMultiplier;
+    private double          cooldownMultiplier;
 
     /**
      * Builds an empty bar.
@@ -42,6 +44,70 @@ public class AbilityBar
         this.globalCooldown     = new Cooldown(gcdSeconds);
         this.queueWindowSeconds = queueWindowSeconds;
         this.queuedSlot         = NOTHING_QUEUED;
+        this.gcdMultiplier      = 1.0;
+        this.cooldownMultiplier = 1.0;
+    }
+
+    /**
+     * Takes the player's speed stats into account from now on.
+     *
+     * @param stats the run's stats
+     */
+    public void applyStats(final PlayerStats stats)
+    {
+        gcdMultiplier      = stats.getGcdMultiplier();
+        cooldownMultiplier = stats.getCooldownMultiplier();
+    }
+
+    /**
+     * Makes every ability ready, e.g. at the start of a fight.
+     */
+    public void resetCooldowns()
+    {
+        globalCooldown.start(0.0);
+        queuedSlot = NOTHING_QUEUED;
+
+        for(final Ability ability : slots)
+        {
+            if(ability != null)
+            {
+                ability.getCooldown().start(0.0);
+            }
+        }
+    }
+
+    /**
+     * Takes time off every oGCD cooldown, e.g. when a critical hit lands
+     * with the Momentum passive.
+     *
+     * @param seconds the time to take off
+     */
+    public void reduceOffGlobalCooldowns(final double seconds)
+    {
+        for(final Ability ability : slots)
+        {
+            if(ability != null && ability.getType() == AbilityType.OGCD)
+            {
+                ability.getCooldown().update(seconds);
+            }
+        }
+    }
+
+    /**
+     * @param ability an ability
+     * @return the slot holding it, or -1 if it is not equipped
+     */
+    public int findSlot(final Ability ability)
+    {
+        for(int i = 0; i < NUM_SLOTS; i++)
+        {
+            if(slots[i] == ability)
+            {
+                return i;
+            }
+        }
+
+        return -1;
     }
 
     /**
@@ -160,24 +226,41 @@ public class AbilityBar
                                 final GameWorld world,
                                 final Player    user)
     {
-        globalCooldown.start();
+        globalCooldown.start(globalCooldown.getDuration() * gcdMultiplier);
         queuedSlot = NOTHING_QUEUED;
-        ability.activate(world, user);
+        use(ability, world, user);
     }
 
-    private static boolean activateOffGlobal(final Ability   ability,
-                                             final GameWorld world,
-                                             final Player    user)
+    private boolean activateOffGlobal(final Ability   ability,
+                                      final GameWorld world,
+                                      final Player    user)
     {
-        if(!ability.getCooldown().isReady())
+        final Cooldown cooldown;
+
+        cooldown = ability.getCooldown();
+
+        if(!cooldown.isReady())
         {
             return false;
         }
 
-        ability.getCooldown().start();
-        ability.activate(world, user);
+        cooldown.start(cooldown.getDuration() * ability.getCooldownMultiplier() * cooldownMultiplier);
+        use(ability, world, user);
 
         return true;
+    }
+
+    // every ability's own effect, plus any healing its evolution adds
+    private static void use(final Ability   ability,
+                            final GameWorld world,
+                            final Player    user)
+    {
+        ability.activate(world, user);
+
+        if(ability.getHealOnUse() > 0.0)
+        {
+            world.healPlayer(ability.getHealOnUse());
+        }
     }
 
     private static void validateSlot(final int slot)

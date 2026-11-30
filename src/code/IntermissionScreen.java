@@ -1,0 +1,314 @@
+import java.util.ArrayList;
+import java.util.List;
+
+import javafx.geometry.Pos;
+import javafx.scene.Node;
+import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
+
+/**
+ * The screen between two bosses, kept to one page:
+ * 1. what was earned and how much health was recovered
+ * 2. three reward cards (pick one), with a limited number of rerolls
+ * 3. the six-slot loadout and a list of owned abilities
+ * 4. the next boss and a hint about it
+ * 5. a Continue button, enabled once a reward has been picked
+ *
+ * The screen only shows the run and passes the player's choices to
+ * RunState and GameSession; it holds no game rules of its own.
+ *
+ * @author Connor Whitesell
+ * @version 1.0
+ */
+public class IntermissionScreen
+{
+    private static final double PANEL_WIDTH  = 960.0;
+    private static final double PANEL_Y      = 24.0;
+    private static final double CARD_WIDTH   = 280.0;
+    private static final double CARD_HEIGHT  = 120.0;
+    private static final double SPACING      = 10.0;
+    private static final double SLOT_WIDTH   = 145.0;
+    private static final String EMPTY_SLOT   = "(empty)";
+
+    private final GameSession            session;
+    private final VBox                   panel;
+    private final Label                  title;
+    private final Label                  earned;
+    private final HBox                   rewardRow;
+    private final Button                 rerollButton;
+    private final HBox                   loadoutRow;
+    private final VBox                   ownedList;
+    private final Label                  nextBoss;
+    private final Button                 continueButton;
+    private final List<ComboBox<String>> slotBoxes;
+    private boolean                      refreshing;
+    private boolean                      rewardTaken;
+
+    /**
+     * Builds the screen, hidden.
+     *
+     * @param session the session the screen belongs to
+     */
+    public IntermissionScreen(final GameSession session)
+    {
+        this.session     = session;
+        this.slotBoxes   = new ArrayList<>();
+        this.refreshing  = false;
+        this.rewardTaken = false;
+
+        title          = UiStyles.label("", UiStyles.TITLE);
+        earned         = UiStyles.label("", UiStyles.TEXT);
+        rewardRow      = new HBox(SPACING);
+        rerollButton   = UiStyles.button("", this::reroll);
+        loadoutRow     = new HBox(SPACING / 2.0);
+        ownedList      = new VBox(2.0);
+        nextBoss       = UiStyles.label("", UiStyles.TEXT);
+        continueButton = UiStyles.button("Continue", session::continueToNextBoss);
+
+        for(int slot = 0; slot < AbilityBar.NUM_SLOTS; slot++)
+        {
+            loadoutRow.getChildren().add(buildSlotBox(slot));
+        }
+
+        panel = new VBox(SPACING,
+                         title,
+                         earned,
+                         UiStyles.label("Choose a reward", UiStyles.HEADING),
+                         rewardRow,
+                         rerollButton,
+                         UiStyles.label("Loadout (keys 1-6)", UiStyles.HEADING),
+                         loadoutRow,
+                         ownedList,
+                         UiStyles.label("Next boss", UiStyles.HEADING),
+                         nextBoss,
+                         continueButton);
+        panel.setStyle(UiStyles.PANEL);
+        panel.setPrefWidth(PANEL_WIDTH);
+        panel.setMaxWidth(PANEL_WIDTH);
+        panel.relocate((GameConfig.VIRTUAL_WIDTH - PANEL_WIDTH) / 2.0, PANEL_Y);
+        panel.setVisible(false);
+    }
+
+    /**
+     * @return the node to add to the HUD layer
+     */
+    public VBox getNode()
+    {
+        return panel;
+    }
+
+    /**
+     * Fills in the screen for the run's latest victory and shows it.
+     *
+     * @param defeatedName the boss just defeated
+     * @param earnedText   what the victory earned, e.g. "+30 Embers"
+     * @param next         the next boss
+     */
+    public void show(final String         defeatedName,
+                     final String         earnedText,
+                     final BossDefinition next)
+    {
+        final RunState run;
+
+        run         = session.getRun();
+        rewardTaken = false;
+
+        title.setText(defeatedName + " defeated!");
+        earned.setText(String.format("%s.  You recover %d health (%d / %d).",
+                                     earnedText,
+                                     Math.round(run.getLastHealing()),
+                                     Math.round(run.getPlayerHealth()),
+                                     Math.round(run.getMaxHealth())));
+        nextBoss.setText(next.getName() + ": " + next.getDescription());
+
+        showRewards(session.rollRewards());
+        refreshLoadout();
+        panel.setVisible(true);
+    }
+
+    /**
+     * Hides the screen.
+     */
+    public void hide()
+    {
+        panel.setVisible(false);
+    }
+
+    private void reroll()
+    {
+        session.getRun().useReroll();
+        showRewards(session.rollRewards());
+    }
+
+    private void showRewards(final List<Reward> rewards)
+    {
+        final int rerolls;
+
+        rewardRow.getChildren().clear();
+
+        for(final Reward reward : rewards)
+        {
+            rewardRow.getChildren().add(buildCard(reward));
+        }
+
+        rerolls = session.getRun().getRerollsLeft();
+        rerollButton.setText("Reroll (" + rerolls + " left)");
+        rerollButton.setDisable(rerolls <= 0 || rewardTaken);
+        // with nothing to offer, the player may simply continue
+        continueButton.setDisable(!rewards.isEmpty() && !rewardTaken);
+    }
+
+    private Button buildCard(final Reward reward)
+    {
+        final Button card;
+        final VBox   content;
+
+        content = new VBox(4.0,
+                           UiStyles.label(reward.getTitle(), UiStyles.TEXT + " -fx-font-weight: bold;"),
+                           UiStyles.label(reward.getKind(), UiStyles.SMALL),
+                           UiStyles.label(reward.getDescription(), UiStyles.SMALL));
+        content.setAlignment(Pos.TOP_LEFT);
+
+        card = new Button();
+        card.setGraphic(content);
+        card.setStyle(UiStyles.CARD);
+        card.setPrefSize(CARD_WIDTH, CARD_HEIGHT);
+        card.setAlignment(Pos.TOP_LEFT);
+        card.setFocusTraversable(false);
+        card.setOnAction(event -> takeReward(reward, card));
+
+        return card;
+    }
+
+    private void takeReward(final Reward reward,
+                            final Button card)
+    {
+        if(rewardTaken)
+        {
+            return;
+        }
+
+        rewardTaken = true;
+        reward.applyTo(session.getRun());
+
+        for(final Node other : rewardRow.getChildren())
+        {
+            other.setDisable(other != card);
+        }
+
+        card.setStyle(UiStyles.CARD_CHOSEN);
+        card.setOnAction(null);
+        rerollButton.setDisable(true);
+        continueButton.setDisable(false);
+
+        refreshLoadout();
+    }
+
+    private ComboBox<String> buildSlotBox(final int slot)
+    {
+        final ComboBox<String> box;
+
+        box = new ComboBox<>();
+        box.setPrefWidth(SLOT_WIDTH);
+        box.setFocusTraversable(false);
+        box.setOnAction(event -> changeSlot(slot, box.getSelectionModel().getSelectedIndex()));
+        slotBoxes.add(box);
+
+        return box;
+    }
+
+    // index 0 is "(empty)"; index i is the (i - 1)th owned ability
+    private void changeSlot(final int slot,
+                            final int index)
+    {
+        final List<Ability> owned;
+
+        if(refreshing || index < 0)
+        {
+            return;
+        }
+
+        owned = session.getRun().getOwnedAbilities();
+
+        if(index == 0)
+        {
+            session.getRun().equip(slot, null);
+        }
+        else
+        {
+            session.getRun().equip(slot, owned.get(index - 1));
+        }
+
+        refreshLoadout();
+    }
+
+    /*
+     * Rebuilds the slot choices and the owned-ability list from the run.
+     * The refreshing flag stops the slot boxes' own change events from
+     * firing while their values are being set here.
+     */
+    private void refreshLoadout()
+    {
+        final RunState      run;
+        final List<Ability> owned;
+        final List<String>  names;
+
+        refreshing = true;
+        run        = session.getRun();
+        owned      = run.getOwnedAbilities();
+        names      = new ArrayList<>();
+        names.add(EMPTY_SLOT);
+
+        for(final Ability ability : owned)
+        {
+            names.add(ability.getDisplayName());
+        }
+
+        for(int slot = 0; slot < AbilityBar.NUM_SLOTS; slot++)
+        {
+            final ComboBox<String> box;
+            final Ability          equipped;
+
+            box      = slotBoxes.get(slot);
+            equipped = run.getLoadout().getAbility(slot);
+
+            box.getItems().setAll(names);
+            box.getSelectionModel().select(equipped == null ? 0 : owned.indexOf(equipped) + 1);
+        }
+
+        ownedList.getChildren().clear();
+
+        for(final Ability ability : owned)
+        {
+            ownedList.getChildren().add(UiStyles.label(describeOwned(ability, run), UiStyles.SMALL));
+        }
+
+        refreshing = false;
+    }
+
+    // e.g. "Arcane Bolt  Lv 2  GCD, Damage  (slot 1)  Fires a projectile for 38 damage."
+    private static String describeOwned(final Ability  ability,
+                                        final RunState run)
+    {
+        final int    slot;
+        final String where;
+
+        slot = run.getLoadout().findSlot(ability);
+
+        if(slot >= 0)
+        {
+            where = "slot " + (slot + 1);
+        }
+        else
+        {
+            where = "not equipped";
+        }
+
+        return String.format("%s   Lv %d   %s, %s   (%s)   %s",
+                             ability.getDisplayName(), ability.getLevel(), ability.getType(),
+                             ability.getCategory().getLabel(), where, ability.describe());
+    }
+}

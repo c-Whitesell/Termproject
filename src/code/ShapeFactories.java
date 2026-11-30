@@ -27,6 +27,46 @@ public final class ShapeFactories
     }
 
     /**
+     * @param radius the circle's radius
+     * @return a circle centred on the origin (e.g. around the boss or the player)
+     */
+    public static ShapeFactory circleOnOrigin(final double radius)
+    {
+        return (origin, target, random) -> List.of(new CircleShape(origin, radius));
+    }
+
+    /**
+     * Lines spreading out from the origin like the spokes of a wheel,
+     * evenly spaced and turned to a random angle each time. The safe spots
+     * are the gaps between them.
+     *
+     * @param count     how many lines
+     * @param length    how far each line runs
+     * @param halfWidth half of each line's width
+     * @return the factory
+     */
+    public static ShapeFactory spokes(final int    count,
+                                      final double length,
+                                      final double halfWidth)
+    {
+        return (origin, target, random) ->
+        {
+            final List<AttackShape> lines;
+            final double            start;
+
+            lines = new ArrayList<>();
+            start = random.nextDouble() * 2.0 * Math.PI;
+
+            for(int i = 0; i < count; i++)
+            {
+                lines.add(new LineShape(origin, start + i * 2.0 * Math.PI / count, length, halfWidth));
+            }
+
+            return lines;
+        };
+    }
+
+    /**
      * @param innerRadius the radius of the safe hole
      * @param outerRadius the radius of the outside edge
      * @return a donut centred on the origin

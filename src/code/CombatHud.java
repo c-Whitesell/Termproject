@@ -346,11 +346,11 @@ public class CombatHud
 
         if(state == EncounterState.BOSS_DEFEATED)
         {
-            outcome.setText("VICTORY\n" + stats + "\nPress Enter to fight again");
+            outcome.setText("VICTORY\n" + stats);
         }
         else
         {
-            outcome.setText(String.format("DEFEATED\n%s was at %d%% health\n%s\nPress Enter to try again",
+            outcome.setText(String.format("DEFEATED\n%s was at %d%% health\n%s",
                                           world.getBoss().getName(),
                                           Math.round(world.getBoss().getHealth().getFraction() * 100.0),
                                           stats));

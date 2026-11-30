@@ -3,6 +3,7 @@ import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
+import java.util.function.Function;
 
 /**
  * Everything that exists in the current encounter, and the rules that move
@@ -31,22 +32,24 @@ public class GameWorld
 
     // a CircularArena rather than any Arena, because Renderer needs its radius
     // to draw it; other shapes would each need their own drawing code
-    private final CircularArena      arena;
-    private final BossDefinition     bossDefinition;
-    private final Random             random;
-    private final List<ActiveAttack> attacks;
-    private final List<Projectile>   projectiles;
-    private final List<AreaFlash>    flashes;
-    private final List<FloatingText> texts;
-    private Player                   player;
-    private Boss                     boss;
-    private EncounterState           state;
-    private double                   elapsedSeconds;
-    private double                   damageDealt;
-    private double                   damageTaken;
+    private final CircularArena             arena;
+    private final BossDefinition            bossDefinition;
+    private final Function<Vector2, Player> playerFactory;
+    private final Random                    random;
+    private final List<ActiveAttack>        attacks;
+    private final List<Projectile>          projectiles;
+    private final List<AreaFlash>           flashes;
+    private final List<FloatingText>        texts;
+    private Player                          player;
+    private Boss                            boss;
+    private EncounterState                  state;
+    private double                          elapsedSeconds;
+    private double                          damageDealt;
+    private double                          damageTaken;
 
     /**
-     * Builds the world and starts the encounter.
+     * Builds the world with a fresh player using the starting kit, and
+     * starts the encounter.
      *
      * @param arena          the arena to fight in
      * @param bossDefinition the boss to fight
@@ -55,13 +58,32 @@ public class GameWorld
     public GameWorld(final CircularArena  arena,
                      final BossDefinition bossDefinition)
     {
-        if(arena == null || bossDefinition == null)
+        this(arena, bossDefinition,
+             position -> new Player(position, AbilityLibrary.createStarterBar()));
+    }
+
+    /**
+     * Builds the world and starts the encounter.
+     *
+     * @param arena          the arena to fight in
+     * @param bossDefinition the boss to fight
+     * @param playerFactory  builds the player at a starting position; a run
+     *                       uses this to bring in its abilities, stats and
+     *                       health
+     * @throws IllegalArgumentException if a value is null
+     */
+    public GameWorld(final CircularArena             arena,
+                     final BossDefinition            bossDefinition,
+                     final Function<Vector2, Player> playerFactory)
+    {
+        if(arena == null || bossDefinition == null || playerFactory == null)
         {
-            throw new IllegalArgumentException("The arena and boss must not be null");
+            throw new IllegalArgumentException("The arena, boss and player factory must not be null");
         }
 
         this.arena          = arena;
         this.bossDefinition = bossDefinition;
+        this.playerFactory  = playerFactory;
         this.random         = new Random();
         this.attacks        = new ArrayList<>();
         this.projectiles    = new ArrayList<>();
@@ -91,8 +113,7 @@ public class GameWorld
         flashes.clear();
         texts.clear();
 
-        player = new Player(arena.getCenter().add(0.0, GameConfig.PLAYER_START_OFFSET),
-                            AbilityLibrary.createStarterBar());
+        player = playerFactory.apply(arena.getCenter().add(0.0, GameConfig.PLAYER_START_OFFSET));
         boss   = bossDefinition.createBoss(arena.getCenter());
         state  = EncounterState.IN_PROGRESS;
 
@@ -103,7 +124,7 @@ public class GameWorld
 
     /**
      * Moves the world forward by one update. Once the encounter is over,
-     * only the effects keep fading, and Enter restarts it.
+     * only the effects keep fading.
      *
      * @param seconds the length of the update
      * @param input   what the player is pressing
@@ -113,11 +134,6 @@ public class GameWorld
     {
         if(state != EncounterState.IN_PROGRESS)
         {
-            if(input.wasPressed(Controls.RESTART))
-            {
-                restart();
-            }
-
             updateEffects(seconds);
             return;
         }
@@ -159,10 +175,12 @@ public class GameWorld
      * if its hitbox is inside the area.
      *
      * @param shapes the area that was hit
-     * @param damage the damage to deal
+     * @param damage the damage to deal, before stats and critical hits
+     * @param source the ability doing the hitting
      */
     public void strikeBoss(final List<AttackShape> shapes,
-                           final double            damage)
+                           final double            damage,
+                           final Ability           source)
     {
         final boolean hit;
 
@@ -173,7 +191,31 @@ public class GameWorld
 
         if(hit)
         {
-            damageBoss(damage);
+            damageBoss(damage, source);
+        }
+    }
+
+    /**
+     * Restores the player's health and shows how much was restored.
+     *
+     * @param amount the health to restore
+     */
+    public void healPlayer(final double amount)
+    {
+        final double restored;
+
+        if(amount <= 0.0)
+        {
+            return;
+        }
+
+        restored = player.getHealth().heal(amount);
+
+        // tiny lifesteal heals are not shown, so the numbers stay readable
+        if(restored >= 1.0)
+        {
+            addText(player.getPosition().add(0.0, -TEXT_SPREAD), "+" + formatNumber(restored),
+                    FloatingText.Kind.HEAL);
         }
     }
 
@@ -322,7 +364,7 @@ public class GameWorld
 
             if(projectile.touches(boss))
             {
-                damageBoss(projectile.getDamage());
+                damageBoss(projectile.getDamage(), projectile.getSource());
                 iterator.remove();
             }
             else if(projectile.isExpired() || !arena.contains(projectile.getPosition(), 0.0))
@@ -377,17 +419,100 @@ public class GameWorld
         }
     }
 
-    private void damageBoss(final double damage)
+    /*
+     * Every hit the player lands goes through here, so stats and synergies
+     * apply the same way to every ability:
+     * 1. critical roll: base chance + the ability's bonus + Kindling if the
+     *    boss is burning
+     * 2. damage: base x damage stat x critical damage (if critical)
+     * 3. on-hit effects: the ability's status effect, lifesteal, heal on hit
+     * 4. Momentum: a critical hit takes time off oGCD cooldowns
+     * Nothing here starts another hit, so there are no chains of triggers.
+     */
+    private void damageBoss(final double  baseDamage,
+                            final Ability source)
     {
-        final double dealt;
+        final PlayerStats stats;
+        final boolean     critical;
+        final double      amount;
+        final double      dealt;
 
-        dealt        = boss.takeDamage(damage);
+        stats    = player.getStats();
+        critical = random.nextDouble() < critChance(stats, source);
+
+        if(critical)
+        {
+            amount = baseDamage * stats.getDamageMultiplier() * stats.getCritDamage();
+        }
+        else
+        {
+            amount = baseDamage * stats.getDamageMultiplier();
+        }
+
+        dealt        = boss.takeDamage(amount);
         damageDealt += dealt;
 
-        if(dealt > 0.0)
+        if(dealt <= 0.0)
+        {
+            // the boss is between phases and cannot be hurt
+            return;
+        }
+
+        if(critical)
+        {
+            addText(boss.getHitboxCenter(), formatNumber(dealt) + "!", FloatingText.Kind.BOSS_CRIT);
+            player.getAbilities().reduceOffGlobalCooldowns(stats.getCritCooldownRefund());
+        }
+        else
         {
             addText(boss.getHitboxCenter(), formatNumber(dealt), FloatingText.Kind.BOSS_DAMAGE);
         }
+
+        applyOnHitEffects(dealt, stats, source);
+    }
+
+    private double critChance(final PlayerStats stats,
+                              final Ability     source)
+    {
+        double chance;
+
+        chance = stats.getCritChance();
+
+        if(source != null)
+        {
+            chance += source.getCritChanceBonus();
+        }
+
+        if(boss.getStatusEffects().has(StatusType.BURN))
+        {
+            chance += stats.getCritChanceVsBurning();
+        }
+
+        return chance;
+    }
+
+    private void applyOnHitEffects(final double      dealt,
+                                   final PlayerStats stats,
+                                   final Ability     source)
+    {
+        double healing;
+
+        healing = dealt * stats.getLifesteal();
+
+        if(source != null)
+        {
+            final StatusEffect effect;
+
+            effect   = source.createOnHitEffect();
+            healing += source.getHealOnHit();
+
+            if(effect != null)
+            {
+                boss.applyStatus(effect);
+            }
+        }
+
+        healPlayer(healing);
     }
 
     // a landed boss attack: damage first, then its status effect

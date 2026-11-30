@@ -3,3 +3,6 @@ target/
 *.iml
 out/
 .DS_Store
+mygame_save.txt
+mygame_save.txt.bak
+mygame_save.txt.tmp

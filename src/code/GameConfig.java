@@ -1,3 +1,5 @@
+import java.util.List;
+
 /**
  * Tuning values for MyGame, kept in one place so they are easy to find and
  * change.
@@ -135,6 +137,58 @@ public final class GameConfig
      * The data file of the first boss, relative to the project folder.
      */
     public static final String FIRST_BOSS_FILE = "src/resources/bosses/ember_warden.txt";
+
+    /**
+     * The data files of every boss in the gauntlet, in the order they are fought.
+     */
+    public static final List<String> GAUNTLET_FILES =
+        List.of(FIRST_BOSS_FILE,
+                "src/resources/bosses/storm_herald.txt");
+
+    /**
+     * The file that keeps progress between runs, relative to the project folder.
+     */
+    public static final String SAVE_FILE = "mygame_save.txt";
+
+    /**
+     * Embers for defeating a boss, multiplied by the boss's number in the gauntlet.
+     */
+    public static final int EMBERS_PER_BOSS = 20;
+
+    /**
+     * Bonus Embers for defeating a boss without taking any damage.
+     */
+    public static final int FLAWLESS_BONUS = 10;
+
+    /**
+     * Bonus Embers for defeating a boss within SWIFT_SECONDS.
+     */
+    public static final int SWIFT_BONUS = 10;
+
+    /**
+     * The time limit for the swift bonus.
+     */
+    public static final double SWIFT_SECONDS = 90.0;
+
+    /**
+     * Bonus Embers for defeating every boss in the gauntlet.
+     */
+    public static final int GAUNTLET_BONUS = 50;
+
+    /**
+     * Reward rerolls in every run (before unlocks).
+     */
+    public static final int BASE_REROLLS = 2;
+
+    /**
+     * Reward choices offered after each boss.
+     */
+    public static final int REWARD_CHOICES = 3;
+
+    /**
+     * Seconds the victory or defeat message shows before the next screen.
+     */
+    public static final double RESULT_PAUSE_SECONDS = 2.0;
 
     /**
      * Smallest window width allowed.

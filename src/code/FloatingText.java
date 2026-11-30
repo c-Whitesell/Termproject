@@ -18,9 +18,19 @@ public class FloatingText
         BOSS_DAMAGE,
 
         /**
+         * A critical hit on a boss.
+         */
+        BOSS_CRIT,
+
+        /**
          * Damage taken by the player.
          */
         PLAYER_DAMAGE,
+
+        /**
+         * Health restored to the player.
+         */
+        HEAL,
 
         /**
          * Any other message, e.g. "Dodged!".

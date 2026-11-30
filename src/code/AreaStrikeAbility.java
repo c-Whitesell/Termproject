@@ -1,9 +1,9 @@
 import java.util.List;
 
 /**
- * Instantly hits an area in front of the player (a cone, a line...). The
- * area is built from the player's position and aim by a ShapeFactory, using
- * the same shapes as boss telegraphs.
+ * Instantly hits an area (a cone, a line, a circle...). The area is built
+ * from the player's position and aim by a ShapeFactory, using the same
+ * shapes as boss telegraphs.
  *
  * @author Connor Whitesell
  * @version 1.0
@@ -12,35 +12,43 @@ public class AreaStrikeAbility extends Ability
 {
     private final double       damage;
     private final ShapeFactory area;
+    private final String       areaDescription;
 
     /**
      * Builds an area strike.
      *
+     * @param id              a unique id
      * @param name            the full name
      * @param shortName       a short name for the hotbar
      * @param type            GCD or oGCD
+     * @param category        the ability's main purpose
      * @param cooldownSeconds the ability's own cooldown (0 for GCD abilities)
-     * @param damage          damage if the boss is in the area
+     * @param damage          damage at level 1 if the boss is in the area
      * @param area            builds the area from the player's position
      *                        (origin) and a point in the aim direction (target)
-     * @throws IllegalArgumentException if damage is negative or area is null
+     * @param areaDescription the area in words, e.g. "a wide cone in front of you"
+     * @throws IllegalArgumentException if damage is negative or a value is null
      */
-    public AreaStrikeAbility(final String       name,
-                             final String       shortName,
-                             final AbilityType  type,
-                             final double       cooldownSeconds,
-                             final double       damage,
-                             final ShapeFactory area)
+    public AreaStrikeAbility(final String          id,
+                             final String          name,
+                             final String          shortName,
+                             final AbilityType     type,
+                             final AbilityCategory category,
+                             final double          cooldownSeconds,
+                             final double          damage,
+                             final ShapeFactory    area,
+                             final String          areaDescription)
     {
-        super(name, shortName, type, cooldownSeconds);
+        super(id, name, shortName, type, category, cooldownSeconds);
 
-        if(damage < 0.0 || area == null)
+        if(damage < 0.0 || area == null || areaDescription == null)
         {
             throw new IllegalArgumentException("Damage must not be negative and area must not be null");
         }
 
-        this.damage = damage;
-        this.area   = area;
+        this.damage          = damage;
+        this.area            = area;
+        this.areaDescription = areaDescription;
     }
 
     @Override
@@ -53,6 +61,20 @@ public class AreaStrikeAbility extends Ability
         origin = user.getPosition();
         shapes = area.create(origin, origin.add(user.getAimDirection()), world.getRandom());
 
-        world.strikeBoss(shapes, damage);
+        world.strikeBoss(shapes, getDamage(), this);
+    }
+
+    @Override
+    public String describe()
+    {
+        return String.format("Hits %s for %d damage.", areaDescription, Math.round(getDamage()));
+    }
+
+    /**
+     * @return the damage at the current level
+     */
+    public double getDamage()
+    {
+        return damage * getPower();
     }
 }

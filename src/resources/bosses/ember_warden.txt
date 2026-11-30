@@ -6,21 +6,23 @@
 #
 # Format (read by BossLoader.java):
 #   [boss]           name, health, hitbox, size, opening (seconds before the
-#                    first attack), color (optional)
+#                    first attack), color (optional), description (optional)
 #   [phase]          name, health (starts when the boss falls to this share
 #                    of its health), attacks, pace (timing multiplier,
 #                    optional), combos (optional), combo chance (optional)
 #   [attack ID]      name, shape, targeting, damage, windup, recovery,
 #                    effect (optional)
 #
-#   shape:     circle R | donut INNER OUTER | cone HALF_ANGLE RANGE |
-#              line LENGTH HALF_WIDTH | scatter COUNT R
+#   shape:     circle R | self_circle R | donut INNER OUTER |
+#              cone HALF_ANGLE RANGE | line LENGTH HALF_WIDTH |
+#              spokes COUNT LENGTH HALF_WIDTH | scatter COUNT R
 #   targeting: snapshot | track LOCK_SECONDS | fixed
 #   effect:    burn DAMAGE_PER_SECOND SECONDS | vulnerable SHARE SECONDS |
 #              slow SHARE SECONDS
 
 [boss]
 name: Ember Warden
+description: Teaches the four basic attack shapes. Get close during Flame Ring, and move once Ember Burst stops following you.
 health: 3200
 hitbox: 50
 size: 64

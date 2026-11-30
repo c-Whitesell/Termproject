@@ -14,17 +14,18 @@ public class Player extends Combatant
 {
     // Cooldown is used here as a general countdown timer: "ready" means
     // the dash, the invulnerability or the shield has run out
-    private final AbilityBar abilities;
-    private final Cooldown   dodgeCooldown;
-    private final Cooldown   dashTimer;
-    private final Cooldown   invulnerableTimer;
-    private final Cooldown   shieldTimer;
-    private Vector2          aimDirection;
-    private Vector2          dodgeDirection;
-    private double           shield;
+    private final AbilityBar  abilities;
+    private final PlayerStats stats;
+    private final Cooldown    dodgeCooldown;
+    private final Cooldown    dashTimer;
+    private final Cooldown    invulnerableTimer;
+    private final Cooldown    shieldTimer;
+    private Vector2           aimDirection;
+    private Vector2           dodgeDirection;
+    private double            shield;
 
     /**
-     * Builds a player at full health, aiming up.
+     * Builds a player with the base stats of a new run, at full health.
      *
      * @param position  where the player starts
      * @param abilities the equipped abilities
@@ -33,7 +34,23 @@ public class Player extends Combatant
     public Player(final Vector2    position,
                   final AbilityBar abilities)
     {
-        super(position, GameConfig.PLAYER_RADIUS, GameConfig.PLAYER_MAX_HEALTH);
+        this(position, abilities, new PlayerStats());
+    }
+
+    /**
+     * Builds a player at full health, aiming up. Maximum health includes
+     * the stats' health bonus.
+     *
+     * @param position  where the player starts
+     * @param abilities the equipped abilities
+     * @param stats     the run's stats
+     * @throws IllegalArgumentException if abilities or stats is null
+     */
+    public Player(final Vector2     position,
+                  final AbilityBar  abilities,
+                  final PlayerStats stats)
+    {
+        super(position, GameConfig.PLAYER_RADIUS, GameConfig.PLAYER_MAX_HEALTH + stats.getMaxHealthBonus());
 
         if(abilities == null)
         {
@@ -41,6 +58,7 @@ public class Player extends Combatant
         }
 
         this.abilities         = abilities;
+        this.stats             = stats;
         this.dodgeCooldown     = new Cooldown(GameConfig.DODGE_COOLDOWN_SECONDS);
         this.dashTimer         = new Cooldown(GameConfig.DODGE_SECONDS);
         this.invulnerableTimer = new Cooldown(GameConfig.DODGE_INVULNERABLE_SECONDS);
@@ -90,8 +108,8 @@ public class Player extends Combatant
      * {@inheritDoc}
      *
      * Does nothing while the player is invulnerable from a dodge. Otherwise
-     * Vulnerable makes the damage bigger, then the shield soaks up what it
-     * can before health takes the rest.
+     * Vulnerable makes the damage bigger, damage reduction makes it smaller,
+     * then the shield soaks up what it can before health takes the rest.
      */
     @Override
     public double takeDamage(final double amount)
@@ -104,7 +122,8 @@ public class Player extends Combatant
             return 0.0;
         }
 
-        increased = amount * getStatusEffects().getDamageTakenMultiplier();
+        increased = amount * getStatusEffects().getDamageTakenMultiplier() *
+                    (1.0 - stats.getDamageReduction());
         absorbed  = Math.min(shield, increased);
         shield   -= absorbed;
 
@@ -122,6 +141,26 @@ public class Player extends Combatant
     {
         shield = Math.max(shield, amount);
         shieldTimer.start(Math.max(shieldTimer.getRemaining(), durationSeconds));
+    }
+
+    /**
+     * Teleports towards the mouse, stopping at the boss and the arena edge,
+     * and makes the player invulnerable for a moment.
+     *
+     * @param distance            how far to teleport
+     * @param invulnerableSeconds how long the player cannot be hurt
+     * @param world               the current encounter
+     */
+    public void blink(final double    distance,
+                      final double    invulnerableSeconds,
+                      final GameWorld world)
+    {
+        final Vector2 target;
+
+        target = pushOutOf(world.getBoss(), getPosition().add(aimDirection.multiply(distance)));
+
+        setPosition(world.getArena().keepInside(target, getRadius()));
+        invulnerableTimer.start(Math.max(invulnerableTimer.getRemaining(), invulnerableSeconds));
     }
 
     /**
@@ -154,6 +193,14 @@ public class Player extends Combatant
     public double getShield()
     {
         return shield;
+    }
+
+    /**
+     * @return the run's stats
+     */
+    public PlayerStats getStats()
+    {
+        return stats;
     }
 
     /**

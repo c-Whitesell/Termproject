@@ -164,6 +164,15 @@ class BossLoaderTest
         assertEquals(2, boss.getPhases().size());
     }
 
+    @Test
+    void everyGauntletBossFileLoads() throws BossDataException
+    {
+        for(final String file : GameConfig.GAUNTLET_FILES)
+        {
+            assertTrue(BossLoader.loadFile(file, ARENA).getPhases().size() >= 1, file);
+        }
+    }
+
     private static BossDefinition load(final String text) throws BossDataException
     {
         return BossLoader.load(new Scanner(text), ARENA, "test");

@@ -19,14 +19,15 @@ import java.util.Set;
  * and holds "key: value" lines. Blank lines and lines starting with # are
  * ignored (only whole lines, so colours such as #8a3324 still work).
  * <pre>
- * [boss]              name, health, hitbox, size, opening, color (optional)
+ * [boss]              name, health, hitbox, size, opening, color (optional),
+ *                     description (optional)
  * [phase]             name, health (share of max health at which it starts),
  *                     attacks (comma separated), pace (optional),
  *                     combos (optional, e.g. "a + b | c + d"), combo chance (optional)
  * [attack some_id]    name, shape, targeting, damage, windup, recovery, effect (optional)
  * </pre>
- * Shapes:    circle R | donut INNER OUTER | cone HALF_ANGLE RANGE |
- *            line LENGTH HALF_WIDTH | scatter COUNT R
+ * Shapes:    circle R | self_circle R | donut INNER OUTER | cone HALF_ANGLE RANGE |
+ *            line LENGTH HALF_WIDTH | spokes COUNT LENGTH HALF_WIDTH | scatter COUNT R
  * Targeting: snapshot | track LOCK_SECONDS | fixed
  * Effects:   burn DAMAGE_PER_SECOND SECONDS | vulnerable SHARE SECONDS | slow SHARE SECONDS
  *
@@ -209,6 +210,7 @@ public final class BossLoader
                                       section.number("size"),
                                       section.number("opening"),
                                       color,
+                                      section.optionalText("description", ""),
                                       phases);
         }
         catch(final IllegalArgumentException e)
@@ -362,6 +364,18 @@ public final class BossLoader
                 factory = ShapeFactories.circleOnTarget(section.parse(parts[1]));
                 break;
 
+            case "self_circle":
+                section.expectCount(parts, 2, "shape: self_circle RADIUS");
+                factory = ShapeFactories.circleOnOrigin(section.parse(parts[1]));
+                break;
+
+            case "spokes":
+                section.expectCount(parts, 4, "shape: spokes COUNT LENGTH HALF_WIDTH");
+                factory = ShapeFactories.spokes((int) section.parse(parts[1]),
+                                                section.parse(parts[2]),
+                                                section.parse(parts[3]));
+                break;
+
             case "donut":
                 section.expectCount(parts, 3, "shape: donut INNER OUTER");
                 factory = ShapeFactories.donutOnOrigin(section.parse(parts[1]), section.parse(parts[2]));
@@ -383,7 +397,7 @@ public final class BossLoader
                 break;
 
             default:
-                throw section.error("shape must be circle, donut, cone, line or scatter");
+                throw section.error("shape must be circle, self_circle, donut, cone, line, spokes or scatter");
         }
 
         // build the shape once now, so bad sizes are reported while loading

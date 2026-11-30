@@ -1,0 +1,87 @@
+# Storm Herald - the second boss.
+#
+# Its signature attack fills the arena with lightning spokes: lines from the
+# boss in every direction, at a new angle each time. The safe spots are the
+# gaps between them, so the player has to keep moving. Phase 2 adds more
+# spokes, a rain of strikes, and combos with the tracking ball lightning.
+#
+# The format is explained in ember_warden.txt.
+
+[boss]
+name: Storm Herald
+description: Fills the arena with lines of lightning. Stand in the gaps between the spokes, and get away from it before Static Field.
+health: 4400
+hitbox: 46
+size: 58
+opening: 2.0
+color: #2f4f8f
+
+[phase]
+name: Gathering Storm
+health: 1.0
+attacks: thunder_spokes, static_field, ball_lightning, arc_bolt
+
+[phase]
+name: Tempest
+health: 0.5
+attacks: chain_spokes, static_field, ball_lightning, arc_bolt, downpour
+pace: 0.85
+combos: thunder_spokes + ball_lightning | static_field + arc_bolt | downpour + ball_lightning | chain_spokes + static_field
+combo chance: 0.45
+
+# Four lines from the boss at a random angle: find a gap.
+[attack thunder_spokes]
+name: Thunder Spokes
+shape: spokes 4 700 30
+targeting: fixed
+damage: 28
+windup: 2.0
+recovery: 0.6
+
+# Six thinner lines: the gaps are smaller.
+[attack chain_spokes]
+name: Chain Spokes
+shape: spokes 6 700 24
+targeting: fixed
+damage: 30
+windup: 2.2
+recovery: 0.8
+effect: vulnerable 0.25 6
+
+# A big circle around the boss itself: run away from it.
+[attack static_field]
+name: Static Field
+shape: self_circle 170
+targeting: fixed
+damage: 34
+windup: 2.2
+recovery: 0.7
+
+# A small circle that follows the player, then locks; it slows on hit.
+[attack ball_lightning]
+name: Ball Lightning
+shape: circle 70
+targeting: track 0.5
+damage: 22
+windup: 1.8
+recovery: 0.5
+effect: slow 0.35 3
+
+# A fast line aimed where the player stood.
+[attack arc_bolt]
+name: Arc Bolt
+shape: line 420 30
+targeting: snapshot
+damage: 24
+windup: 1.3
+recovery: 0.4
+
+# Many small strikes all over the arena.
+[attack downpour]
+name: Downpour
+shape: scatter 10 55
+targeting: fixed
+damage: 20
+windup: 2.0
+recovery: 0.7
+effect: vulnerable 0.25 6

@@ -51,7 +51,9 @@ public class Renderer
     private static final Color  POINTER_COLOR          = Color.web("#e3f2fd");
     private static final Color  PROJECTILE_COLOR       = Color.web("#b3e5fc");
     private static final Color  BOSS_DAMAGE_COLOR      = Color.web("#ffffff");
+    private static final Color  BOSS_CRIT_COLOR        = Color.web("#ffd54f");
     private static final Color  PLAYER_DAMAGE_COLOR    = Color.web("#ff5c5c");
+    private static final Color  HEAL_TEXT_COLOR        = Color.web("#7cfc9a");
     private static final Color  INFO_TEXT_COLOR        = Color.web("#ffe082");
     private static final double EDGE_WIDTH             = 4.0;
     private static final double EDGE_GLOW_WIDTH        = 12.0;
@@ -373,8 +375,14 @@ public class Renderer
             case BOSS_DAMAGE:
                 return BOSS_DAMAGE_COLOR;
 
+            case BOSS_CRIT:
+                return BOSS_CRIT_COLOR;
+
             case PLAYER_DAMAGE:
                 return PLAYER_DAMAGE_COLOR;
+
+            case HEAL:
+                return HEAL_TEXT_COLOR;
 
             default:
                 return INFO_TEXT_COLOR;

@@ -10,6 +10,7 @@ public class Projectile
     private final Vector2 velocity;
     private final double  radius;
     private final double  damage;
+    private final Ability source;
     private Vector2       position;
     private double        secondsLeft;
 
@@ -21,18 +22,21 @@ public class Projectile
      * @param radius      the radius of its body
      * @param damage      the damage it does on contact
      * @param lifeSeconds how long it flies before disappearing
+     * @param source      the ability that fired it (for critical hits and on-hit effects)
      */
     public Projectile(final Vector2 position,
                       final Vector2 velocity,
                       final double  radius,
                       final double  damage,
-                      final double  lifeSeconds)
+                      final double  lifeSeconds,
+                      final Ability source)
     {
         this.position    = position;
         this.velocity    = velocity;
         this.radius      = radius;
         this.damage      = damage;
         this.secondsLeft = lifeSeconds;
+        this.source      = source;
     }
 
     /**
@@ -77,6 +81,14 @@ public class Projectile
     public double getRadius()
     {
         return radius;
+    }
+
+    /**
+     * @return the ability that fired it
+     */
+    public Ability getSource()
+    {
+        return source;
     }
 
     /**

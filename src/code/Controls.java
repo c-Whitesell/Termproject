@@ -35,11 +35,6 @@ public final class Controls
     public static final KeyCode DODGE = KeyCode.SPACE;
 
     /**
-     * Restart the encounter once it is over.
-     */
-    public static final KeyCode RESTART = KeyCode.ENTER;
-
-    /**
      * Leave the game. (Later this will open the pause menu.)
      */
     public static final KeyCode BACK = KeyCode.ESCAPE;

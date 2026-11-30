@@ -18,7 +18,31 @@ public class BossDefinition
     private final double          visualRadius;
     private final double          openingDelay;
     private final String          color;
+    private final String          description;
     private final List<BossPhase> phases;
+
+    /**
+     * Builds a boss definition with no description.
+     *
+     * @param name         the boss's name
+     * @param maxHealth    its maximum hit points
+     * @param hitboxRadius the radius of its hitbox
+     * @param visualRadius the radius it is drawn at
+     * @param openingDelay seconds before its first attack
+     * @param color        its colour as a web colour, e.g. "#b5452b"
+     * @param phases       its phases, starting with the one at full health
+     * @throws IllegalArgumentException as for the full constructor
+     */
+    public BossDefinition(final String          name,
+                          final double          maxHealth,
+                          final double          hitboxRadius,
+                          final double          visualRadius,
+                          final double          openingDelay,
+                          final String          color,
+                          final List<BossPhase> phases)
+    {
+        this(name, maxHealth, hitboxRadius, visualRadius, openingDelay, color, "", phases);
+    }
 
     /**
      * Builds a boss definition.
@@ -29,6 +53,7 @@ public class BossDefinition
      * @param visualRadius the radius it is drawn at
      * @param openingDelay seconds before its first attack
      * @param color        its colour as a web colour, e.g. "#b5452b"
+     * @param description  a hint shown before the fight
      * @param phases       its phases, starting with the one at full health
      * @throws IllegalArgumentException if a value is null, there are no
      *                                  phases, or the first phase does not start
@@ -40,9 +65,10 @@ public class BossDefinition
                           final double          visualRadius,
                           final double          openingDelay,
                           final String          color,
+                          final String          description,
                           final List<BossPhase> phases)
     {
-        if(name == null || color == null || phases == null || phases.isEmpty())
+        if(name == null || color == null || description == null || phases == null || phases.isEmpty())
         {
             throw new IllegalArgumentException("A boss needs a name, a colour and at least one phase");
         }
@@ -59,6 +85,7 @@ public class BossDefinition
         this.visualRadius = visualRadius;
         this.openingDelay = openingDelay;
         this.color        = color;
+        this.description  = description;
         this.phases       = new ArrayList<>(phases);
     }
 
@@ -119,6 +146,14 @@ public class BossDefinition
     public String getColor()
     {
         return color;
+    }
+
+    /**
+     * @return a hint shown before the fight (may be empty)
+     */
+    public String getDescription()
+    {
+        return description;
     }
 
     /**

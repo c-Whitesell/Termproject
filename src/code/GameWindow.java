@@ -1,3 +1,6 @@
+import java.util.ArrayList;
+import java.util.List;
+
 import javafx.geometry.Point2D;
 import javafx.geometry.Pos;
 import javafx.geometry.Rectangle2D;
@@ -51,7 +54,7 @@ public class GameWindow
     private final InputState   input;
     private final Renderer     renderer;
     private final DebugOverlay debugOverlay;
-    private final CombatHud    hud;
+    private final GameSession  session;
     private final GameLoop     loop;
 
     /**
@@ -63,7 +66,6 @@ public class GameWindow
     public GameWindow(final String title)
     {
         final CircularArena arena;
-        final GameWorld     world;
         final Scene         scene;
         final double        startWidth;
 
@@ -71,10 +73,9 @@ public class GameWindow
         input        = new InputState();
         renderer     = new Renderer(canvas);
         debugOverlay = new DebugOverlay();
-        hud          = new CombatHud();
         arena        = GameWorld.createStandardArena();
-        world        = new GameWorld(arena, loadFirstBoss(arena));
-        loop         = new GameLoop(world, input, renderer, debugOverlay, hud);
+        session      = new GameSession(arena, loadGauntlet(arena), new SaveFile(GameConfig.SAVE_FILE));
+        loop         = new GameLoop(session, input, renderer, debugOverlay);
         hudLayer     = buildHudLayer();
 
         root = new StackPane(canvas, hudLayer);
@@ -112,23 +113,32 @@ public class GameWindow
     }
 
     /*
-     * Loads the first boss from its data file. If the file is missing or
-     * broken, the problem is printed and the built-in Training Sentinel is
-     * used instead, so the game still runs.
+     * Loads every boss in the gauntlet from its data file. If a file is
+     * missing or broken, the problem is printed and the built-in Training
+     * Sentinel takes that boss's place, so the game still runs.
      */
-    private static BossDefinition loadFirstBoss(final CircularArena arena)
+    private static List<BossDefinition> loadGauntlet(final CircularArena arena)
     {
-        try
-        {
-            return BossLoader.loadFile(GameConfig.FIRST_BOSS_FILE, arena);
-        }
-        catch(final BossDataException e)
-        {
-            System.out.println("The boss could not be loaded: " + e.getMessage());
-            System.out.println("Using the Training Sentinel instead.");
+        final List<BossDefinition> bosses;
 
-            return BossLibrary.createTrainingSentinel(arena);
+        bosses = new ArrayList<>();
+
+        for(final String file : GameConfig.GAUNTLET_FILES)
+        {
+            try
+            {
+                bosses.add(BossLoader.loadFile(file, arena));
+            }
+            catch(final BossDataException e)
+            {
+                System.out.println("A boss could not be loaded: " + e.getMessage());
+                System.out.println("Using the Training Sentinel in its place.");
+
+                bosses.add(BossLibrary.createTrainingSentinel(arena));
+            }
         }
+
+        return bosses;
     }
 
     private Pane buildHudLayer()
@@ -144,12 +154,15 @@ public class GameWindow
 
         debugOverlay.getNode().relocate(HUD_MARGIN, HUD_MARGIN);
 
-        layer = new Pane(hud.getNode(), hint, debugOverlay.getNode());
+        hint.setMouseTransparent(true);
+        debugOverlay.getNode().setMouseTransparent(true);
+
+        layer = new Pane(session.getUiNode(), hint, debugOverlay.getNode());
         layer.setMinSize(GameConfig.VIRTUAL_WIDTH, GameConfig.VIRTUAL_HEIGHT);
         layer.setPrefSize(GameConfig.VIRTUAL_WIDTH, GameConfig.VIRTUAL_HEIGHT);
         layer.setMaxSize(GameConfig.VIRTUAL_WIDTH, GameConfig.VIRTUAL_HEIGHT);
-        // let mouse events reach the scene underneath the HUD
-        layer.setMouseTransparent(true);
+        // clicks on empty parts of the HUD reach the scene; menu buttons still work
+        layer.setPickOnBounds(false);
 
         return layer;
     }
