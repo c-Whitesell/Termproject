@@ -2,7 +2,7 @@ applications.txt - where each COMP2522 lesson is used in MyGame (Boss Rush).
 All files are in src/code unless another folder is given.
 
 lesson 1:   initializers (static initializer block)
-                - FxToolkit.java line 25 (sets up the lock shared by the menu and JavaFX threads)
+                - FxToolkit.java line 37 (sets up the lock shared by the menu and JavaFX threads)
             overloading
                 - Vector2.java line 52 and Vector2.java line 62 (add a vector, or add x and y)
                 - Cooldown.java line 37 and Cooldown.java line 49 (start at the normal or a custom length)
@@ -99,6 +99,6 @@ lesson 11:  design pattern: Visitor
                 - MenuScreen.java line 41 (show() always calls the screen's refresh() first)
 
 lesson 12:  concurrency
-                - FxToolkit.java line 46 (the terminal menu thread opens a window on the JavaFX thread)
-                - FxToolkit.java line 124 and FxToolkit.java line 140 (synchronized wait/notify until the window closes)
-                - FxToolkit.java line 65 (Platform.runLater hands work to the JavaFX thread)
+                - FxToolkit.java line 59 (the terminal menu thread opens a window on the JavaFX thread)
+                - FxToolkit.java line 139 and FxToolkit.java line 155 (synchronized wait/notify until the window closes)
+                - FxToolkit.java line 78 (Platform.runLater hands work to the JavaFX thread)

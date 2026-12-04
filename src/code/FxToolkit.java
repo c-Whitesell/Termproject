@@ -1,4 +1,6 @@
 import java.util.function.Supplier;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 import javafx.application.Platform;
 import javafx.stage.Stage;
@@ -13,20 +15,31 @@ import javafx.stage.WindowEvent;
  * window closes, and makes the console thread wait until the window it opened
  * has been closed, so that the menu only comes back afterwards.
  *
+ * Before starting JavaFX it quiets JavaFX's warnings. Because the course
+ * code uses no packages or module-info.java, JavaFX always warns about an
+ * "unsupported configuration", which is harmless. Real errors still show.
+ *
  * @author Connor Whitesell
  * @version 1.0
  */
 public final class FxToolkit
 {
+    // JavaFX writes its warnings through Java's logging system under this name
+    private static final String JAVAFX_LOGGER_NAME = "javafx";
+
     private static final Object LOCK;
+    // kept in a field: Java only remembers a logger's level while the logger
+    // is still referenced somewhere
+    private static final Logger JAVAFX_LOGGER;
     private static boolean      started;
     private static boolean      windowOpen;
 
     static
     {
-        LOCK       = new Object();
-        started    = false;
-        windowOpen = false;
+        LOCK          = new Object();
+        JAVAFX_LOGGER = Logger.getLogger(JAVAFX_LOGGER_NAME);
+        started       = false;
+        windowOpen    = false;
     }
 
     private FxToolkit()
@@ -82,6 +95,8 @@ public final class FxToolkit
     {
         if(!started)
         {
+            // only errors (SEVERE) get through, not the harmless startup warning
+            JAVAFX_LOGGER.setLevel(Level.SEVERE);
             Platform.startup(() -> { });
             // closing a window must not shut the toolkit down, because the
             // user may come back and open another window from the menu
