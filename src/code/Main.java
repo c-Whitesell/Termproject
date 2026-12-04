@@ -73,15 +73,15 @@ public class Main
         switch(choice)
         {
             case WORD_GAME_CHOICE:
-                play(new WordGame(scanner));
+                launch(new WordGame(scanner));
                 return true;
 
             case NUMBER_GAME_CHOICE:
-                play(new NumberGame());
+                launch(new NumberGame());
                 return true;
 
             case MY_GAME_CHOICE:
-                play(new MyGame());
+                launch(new MyGame());
                 return true;
 
             case QUIT_CHOICE:
@@ -93,7 +93,11 @@ public class Main
         }
     }
 
-    private static void play(final Playable game)
+    /*
+     * Starts whichever game was chosen. Every game is used only through the
+     * Playable interface, so this works for any of them.
+     */
+    private static void launch(final Playable game)
     {
         game.play();
     }
