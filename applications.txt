@@ -52,6 +52,7 @@ lesson 5:   collections
 
 lesson 6:   lambda expressions
                 - ShapeFactories.java line 26 (attack shapes are lambdas)
+                - ShapeFactory.java line 12 (@FunctionalInterface: the type every attack-shape lambda has)
                 - PassiveLibrary.java line 94 (what a passive does is a lambda)
                 - GameWindow.java line 107 (event listeners)
             method references

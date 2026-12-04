@@ -9,6 +9,7 @@ import java.util.Random;
  * @author Connor Whitesell
  * @version 1.0
  */
+@FunctionalInterface
 public interface ShapeFactory
 {
     /**

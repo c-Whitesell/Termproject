@@ -5,9 +5,12 @@
  * (such as MyGame) only requires implementing play() and adding
  * one menu choice.
  *
+ * It has a single abstract method, so it is a functional interface.
+ *
  * @author Connor Whitesell
  * @version 1.0
  */
+@FunctionalInterface
 public interface Playable
 {
     /**
