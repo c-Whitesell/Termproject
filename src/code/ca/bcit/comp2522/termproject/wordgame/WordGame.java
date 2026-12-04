@@ -18,7 +18,7 @@ import ca.bcit.comp2522.termproject.Playable;
  */
 public class WordGame implements Playable
 {
-    private static final String DATA_DIRECTORY       = "src/resources";
+    private static final String DATA_DIRECTORY       = "src/resources/countries";
     private static final String SCORE_FILE           = "score.txt";
     private static final int    QUESTIONS_PER_GAME   = 10;
     private static final int    NUM_QUESTION_TYPES   = 3;

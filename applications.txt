@@ -11,6 +11,7 @@ Java files are in src/code (tests in src/test), in packages under ca.bcit.comp25
     mygame.progression  abilities, passives, rewards, run state, unlocks, save file
     mygame.graphics     drawing, sprites and sound
 Each test is in the same package as the classes it tests (SafetyTest checks every package, so it is in the root).
+Data files are in src/resources: countries (a.txt to z.txt, for WordGame), bosses and sprites.
 
 lesson 1:   initializers (static initializer block)
                 - FxToolkit.java line 40 (sets up the lock shared by the menu and JavaFX threads)
