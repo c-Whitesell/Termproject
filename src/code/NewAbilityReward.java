@@ -13,9 +13,15 @@ public class NewAbilityReward extends Reward
      * Builds the reward.
      *
      * @param abilityId the id of the ability to add
+     * @throws IllegalArgumentException if abilityId is null or unknown
      */
     public NewAbilityReward(final String abilityId)
     {
+        if(abilityId == null)
+        {
+            throw new IllegalArgumentException("The ability id must not be null");
+        }
+
         this.ability = AbilityLibrary.create(abilityId);
     }
 

@@ -29,10 +29,16 @@ public class SettingsScreen extends MenuScreen
      * Builds the screen, hidden.
      *
      * @param session the session the screen belongs to
+     * @throws IllegalArgumentException if session is null
      */
     public SettingsScreen(final GameSession session)
     {
         super(PANEL_WIDTH, PANEL_Y);
+
+        if(session == null)
+        {
+            throw new IllegalArgumentException("The session must not be null");
+        }
 
         this.session       = session;
         this.volume        = new Slider(0.0, MAX_VOLUME, SaveData.DEFAULT_VOLUME);

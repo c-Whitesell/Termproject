@@ -14,6 +14,13 @@
 public abstract class AttackShape
 {
     /**
+     * Builds a shape. Only subclasses (the kinds of shape) can be built.
+     */
+    protected AttackShape()
+    {
+    }
+
+    /**
      * Checks whether a round body is touched by this shape.
      *
      * @param point      the centre of the body

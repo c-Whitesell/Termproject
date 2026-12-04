@@ -47,6 +47,8 @@ public class Projectile
      *                    projectile set off by a trigger
      * @param chainDepth  how many triggers led to this projectile (0 if an
      *                    ability fired it directly)
+     * @throws IllegalArgumentException if position or velocity is null, the size or life is not
+     *                                  positive, or the damage or chain depth is negative
      */
     public Projectile(final Vector2 position,
                       final Vector2 velocity,
@@ -56,6 +58,17 @@ public class Projectile
                       final Ability source,
                       final int     chainDepth)
     {
+        if(position == null || velocity == null)
+        {
+            throw new IllegalArgumentException("The position and velocity must not be null");
+        }
+
+        if(radius <= 0.0 || damage < 0.0 || lifeSeconds <= 0.0 || chainDepth < 0)
+        {
+            throw new IllegalArgumentException("The size and life must be positive, and the damage " +
+                                               "and chain depth must not be negative");
+        }
+
         this.position    = position;
         this.velocity    = velocity;
         this.radius      = radius;

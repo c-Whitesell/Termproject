@@ -52,11 +52,17 @@ public class FloatingText
      * @param position where the text appears
      * @param text     the message
      * @param kind     what the text is about
+     * @throws IllegalArgumentException if a value is null
      */
     public FloatingText(final Vector2 position,
                         final String  text,
                         final Kind    kind)
     {
+        if(position == null || text == null || kind == null)
+        {
+            throw new IllegalArgumentException("The position, text and kind must not be null");
+        }
+
         this.position    = position;
         this.text        = text;
         this.kind        = kind;

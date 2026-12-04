@@ -21,14 +21,19 @@ public class ConeShape extends AttackShape
      *                  radians (see Vector2.angle())
      * @param halfAngle half of the cone's width, in radians
      * @param range     how far the cone reaches
-     * @throws IllegalArgumentException if halfAngle is not between 0 and PI,
-     *                                  or range is not positive
+     * @throws IllegalArgumentException if origin is null, halfAngle is not between
+     *                                  0 and PI, or range is not positive
      */
     public ConeShape(final Vector2 origin,
                      final double  direction,
                      final double  halfAngle,
                      final double  range)
     {
+        if(origin == null)
+        {
+            throw new IllegalArgumentException("The origin must not be null");
+        }
+
         if(halfAngle <= 0.0 || halfAngle > Math.PI)
         {
             throw new IllegalArgumentException("The half angle must be between 0 and PI");

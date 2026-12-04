@@ -26,10 +26,16 @@ public class RunSummaryScreen extends MenuScreen
      * Builds the screen, hidden.
      *
      * @param session the session the screen belongs to
+     * @throws IllegalArgumentException if session is null
      */
     public RunSummaryScreen(final GameSession session)
     {
         super(PANEL_WIDTH, PANEL_Y);
+
+        if(session == null)
+        {
+            throw new IllegalArgumentException("The session must not be null");
+        }
 
         this.session = session;
 

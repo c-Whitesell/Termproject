@@ -14,11 +14,16 @@ public class CircleShape extends AttackShape
      *
      * @param center the middle of the circle
      * @param radius the radius of the circle
-     * @throws IllegalArgumentException if radius is not positive
+     * @throws IllegalArgumentException if center is null or radius is not positive
      */
     public CircleShape(final Vector2 center,
                        final double  radius)
     {
+        if(center == null)
+        {
+            throw new IllegalArgumentException("The centre must not be null");
+        }
+
         if(radius <= 0.0)
         {
             throw new IllegalArgumentException("The radius must be positive");

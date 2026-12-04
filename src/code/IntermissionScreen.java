@@ -58,6 +58,7 @@ public class IntermissionScreen extends MenuScreen
      * Builds the screen, hidden.
      *
      * @param session the session the screen belongs to
+     * @throws IllegalArgumentException if session is null
      */
     public IntermissionScreen(final GameSession session)
     {
@@ -66,6 +67,11 @@ public class IntermissionScreen extends MenuScreen
         final ScrollPane ownedScroll;
         final VBox       synergyColumn;
         final VBox       bossColumn;
+
+        if(session == null)
+        {
+            throw new IllegalArgumentException("The session must not be null");
+        }
 
         this.session     = session;
         this.slotBoxes   = new ArrayList<>();

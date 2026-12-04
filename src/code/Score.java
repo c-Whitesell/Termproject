@@ -57,6 +57,7 @@ public class Score
      * @param numCorrectFirstAttempt  answers correct on the first attempt
      * @param numCorrectSecondAttempt answers correct on the second attempt
      * @param numIncorrectTwoAttempts answers incorrect on both attempts
+     * @throws IllegalArgumentException if dateTimePlayed is null or a count is negative
      */
     public Score(final LocalDateTime dateTimePlayed,
                  final int           numGamesPlayed,
@@ -64,6 +65,17 @@ public class Score
                  final int           numCorrectSecondAttempt,
                  final int           numIncorrectTwoAttempts)
     {
+        if(dateTimePlayed == null)
+        {
+            throw new IllegalArgumentException("The date and time must not be null");
+        }
+
+        if(numGamesPlayed < 0 || numCorrectFirstAttempt < 0 ||
+           numCorrectSecondAttempt < 0 || numIncorrectTwoAttempts < 0)
+        {
+            throw new IllegalArgumentException("Game and answer counts must not be negative");
+        }
+
         this.dateTimePlayed          = dateTimePlayed;
         this.numGamesPlayed          = numGamesPlayed;
         this.numCorrectFirstAttempt  = numCorrectFirstAttempt;
@@ -231,7 +243,15 @@ public class Score
         numSecond    = parseNumber(readValue(reader, SECOND_LABEL, fileName), fileName);
         numIncorrect = parseNumber(readValue(reader, INCORRECT_LABEL, fileName), fileName);
 
-        return new Score(dateTime, numGames, numFirst, numSecond, numIncorrect);
+        try
+        {
+            return new Score(dateTime, numGames, numFirst, numSecond, numIncorrect);
+        }
+        catch(final IllegalArgumentException e)
+        {
+            // e.g. a negative count typed into the file by hand
+            throw new IOException("A score in " + fileName + " is not valid: " + e.getMessage());
+        }
     }
 
     private static String readValue(final BufferedReader reader,

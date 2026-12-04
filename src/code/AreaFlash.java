@@ -21,10 +21,16 @@ public class AreaFlash
      *
      * @param shapes   the zones that were hit
      * @param friendly true for the player's abilities, false for boss attacks
+     * @throws IllegalArgumentException if shapes is null
      */
     public AreaFlash(final List<AttackShape> shapes,
                      final boolean           friendly)
     {
+        if(shapes == null)
+        {
+            throw new IllegalArgumentException("The shapes must not be null");
+        }
+
         this.shapes      = shapes;
         this.friendly    = friendly;
         this.secondsLeft = DURATION_SECONDS;

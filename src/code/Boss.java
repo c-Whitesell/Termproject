@@ -44,11 +44,12 @@ public class Boss extends Combatant
      *
      * @param definition the boss's description
      * @param position   where the boss stands
+     * @throws IllegalArgumentException if a value is null
      */
     public Boss(final BossDefinition definition,
                 final Vector2        position)
     {
-        super(position, definition.getHitboxRadius(), definition.getMaxHealth());
+        super(position, requireDefinition(definition).getHitboxRadius(), definition.getMaxHealth());
 
         this.definition             = definition;
         this.transitionTimer        = new Cooldown(GameConfig.PHASE_TRANSITION_SECONDS);
@@ -57,6 +58,21 @@ public class Boss extends Combatant
         this.secondsUntilNextAttack = definition.getOpeningDelay();
         this.lastAttack             = null;
         this.moveTarget             = null;
+    }
+
+    /*
+     * Checks the definition before the superclass constructor uses it: a
+     * call to super(...) must come first, so it cannot be checked in an if
+     * statement beforehand.
+     */
+    private static BossDefinition requireDefinition(final BossDefinition definition)
+    {
+        if(definition == null)
+        {
+            throw new IllegalArgumentException("The boss definition must not be null");
+        }
+
+        return definition;
     }
 
     /**

@@ -24,12 +24,18 @@ public class ActiveAttack
      * @param origin         where it comes from (the boss's attack origin)
      * @param playerPosition where the player is now
      * @param random         randomness, for attacks with random placement
+     * @throws IllegalArgumentException if a value is null
      */
     public ActiveAttack(final AttackDefinition definition,
                         final Vector2          origin,
                         final Vector2          playerPosition,
                         final Random           random)
     {
+        if(definition == null || origin == null || playerPosition == null || random == null)
+        {
+            throw new IllegalArgumentException("The definition, origin, player position and random must not be null");
+        }
+
         this.definition     = definition;
         this.origin         = origin;
         this.elapsedSeconds = 0.0;

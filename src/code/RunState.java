@@ -57,14 +57,20 @@ public class RunState
      * @param loadoutIds         the ability id for each slot, in order; null
      *                           (or a shorter list) leaves a slot empty
      * @param startingBonus      a passive to start with, or null for none
-     * @throws IllegalArgumentException if there are more ids than slots, no
-     *                                  ability at all, or the same ability twice
+     * @throws IllegalArgumentException if unlockedAbilityIds is null, there
+     *                                  are more ids than slots, no ability at
+     *                                  all, or the same ability twice
      */
     public RunState(final Collection<String> unlockedAbilityIds,
                     final int                rerolls,
                     final List<String>       loadoutIds,
                     final Passive            startingBonus)
     {
+        if(unlockedAbilityIds == null)
+        {
+            throw new IllegalArgumentException("The unlocked ability ids must not be null");
+        }
+
         validateLoadout(loadoutIds);
 
         ownedAbilities      = new ArrayList<>();

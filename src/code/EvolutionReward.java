@@ -16,10 +16,16 @@ public class EvolutionReward extends Reward
      *
      * @param ability   an owned ability that can evolve
      * @param evolution one of its evolution options
+     * @throws IllegalArgumentException if a value is null
      */
     public EvolutionReward(final Ability   ability,
                            final Evolution evolution)
     {
+        if(ability == null || evolution == null)
+        {
+            throw new IllegalArgumentException("The ability and evolution must not be null");
+        }
+
         this.ability   = ability;
         this.evolution = evolution;
     }

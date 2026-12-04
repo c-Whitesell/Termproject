@@ -37,12 +37,18 @@ public class GameLoop extends AnimationTimer
      * @param input        the input the session reads
      * @param renderer     draws the world
      * @param debugOverlay shows the frame rate and other developer information
+     * @throws IllegalArgumentException if a value is null
      */
     public GameLoop(final GameSession  session,
                     final InputState   input,
                     final Renderer     renderer,
                     final DebugOverlay debugOverlay)
     {
+        if(session == null || input == null || renderer == null || debugOverlay == null)
+        {
+            throw new IllegalArgumentException("The session, input, renderer and debug overlay must not be null");
+        }
+
         this.session       = session;
         this.input         = input;
         this.renderer      = renderer;

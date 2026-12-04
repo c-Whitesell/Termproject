@@ -42,7 +42,8 @@ public final class SynergyGuide
         describePair(lines, run.hasPassive(PassiveLibrary.COMBUSTION), burns,
                      "Combustion: critical hits detonate your burns.",
                      "Combustion needs a burn: look for Flame Wave, Corruption Bolt or Cinder Shot.");
-        describePair(lines, run.hasPassive(PassiveLibrary.VOLATILE), projectiles || run.hasPassive(PassiveLibrary.ARC_SURGE),
+        describePair(lines, run.hasPassive(PassiveLibrary.VOLATILE),
+                     projectiles || run.hasPassive(PassiveLibrary.ARC_SURGE),
                      "Volatile Rounds: your projectiles explode.",
                      "Volatile Rounds needs projectiles: Arcane Bolt, Burst Shot or Arc Surge.");
 

@@ -33,9 +33,15 @@ public class WordGame implements Playable
      * Builds a WordGame that reads the user's answers from a scanner.
      *
      * @param scanner the scanner on the console, shared with Main
+     * @throws IllegalArgumentException if scanner is null
      */
     public WordGame(final Scanner scanner)
     {
+        if(scanner == null)
+        {
+            throw new IllegalArgumentException("The scanner must not be null");
+        }
+
         this.scanner = scanner;
         this.random  = new Random();
     }

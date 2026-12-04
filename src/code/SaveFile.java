@@ -48,9 +48,15 @@ public class SaveFile
      * Builds a save file.
      *
      * @param fileName the file to use, relative to the project folder
+     * @throws IllegalArgumentException if fileName is null
      */
     public SaveFile(final String fileName)
     {
+        if(fileName == null)
+        {
+            throw new IllegalArgumentException("The file name must not be null");
+        }
+
         this.path = Paths.get(fileName);
     }
 

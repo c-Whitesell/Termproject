@@ -50,7 +50,8 @@ public class Player extends Combatant
                   final AbilityBar  abilities,
                   final PlayerStats stats)
     {
-        super(position, GameConfig.PLAYER_RADIUS, GameConfig.PLAYER_MAX_HEALTH + stats.getMaxHealthBonus());
+        super(position, GameConfig.PLAYER_RADIUS,
+              GameConfig.PLAYER_MAX_HEALTH + requireStats(stats).getMaxHealthBonus());
 
         if(abilities == null)
         {
@@ -66,6 +67,21 @@ public class Player extends Combatant
         this.aimDirection      = new Vector2(0.0, -1.0);
         this.dodgeDirection    = Vector2.ZERO;
         this.shield            = 0.0;
+    }
+
+    /*
+     * Checks the stats before the superclass constructor uses them: a call
+     * to super(...) must come first, so they cannot be checked in an if
+     * statement beforehand.
+     */
+    private static PlayerStats requireStats(final PlayerStats stats)
+    {
+        if(stats == null)
+        {
+            throw new IllegalArgumentException("The stats must not be null");
+        }
+
+        return stats;
     }
 
     /**

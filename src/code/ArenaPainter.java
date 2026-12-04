@@ -41,6 +41,7 @@ public class ArenaPainter
     private static final double RIM_GLOW_WIDTH     = 10.0;
     private static final int    RUNE_COUNT         = 24;
     private static final double RUNE_SIZE          = 4.0;
+    private static final int    RUNE_POINTS        = 4;
     private static final double RUNE_TURN_SPEED    = 0.04;
     private static final int    STAR_COUNT         = 110;
     private static final int    EMBER_COUNT        = 40;
@@ -61,10 +62,16 @@ public class ArenaPainter
      * Builds a painter and places the stars and embers.
      *
      * @param graphics where to draw
+     * @throws IllegalArgumentException if graphics is null
      */
     public ArenaPainter(final GraphicsContext graphics)
     {
         final Random random;
+
+        if(graphics == null)
+        {
+            throw new IllegalArgumentException("The graphics must not be null");
+        }
 
         this.graphics  = graphics;
         this.floors    = new HashMap<>();
@@ -224,9 +231,12 @@ public class ArenaPainter
             glow  = 0.35 + 0.65 * (1.0 + Math.sin(seconds * 2.5 - i * 0.6)) / 2.0;
 
             graphics.setFill(fade(theme.brighter().brighter(), glow));
-            graphics.fillPolygon(new double[] { spot.getX(), spot.getX() + RUNE_SIZE, spot.getX(), spot.getX() - RUNE_SIZE },
-                                 new double[] { spot.getY() - RUNE_SIZE, spot.getY(), spot.getY() + RUNE_SIZE, spot.getY() },
-                                 4);
+            // a diamond: top, right, bottom and left points
+            graphics.fillPolygon(new double[] { spot.getX(), spot.getX() + RUNE_SIZE,
+                                                spot.getX(), spot.getX() - RUNE_SIZE },
+                                 new double[] { spot.getY() - RUNE_SIZE, spot.getY(),
+                                                spot.getY() + RUNE_SIZE, spot.getY() },
+                                 RUNE_POINTS);
         }
     }
 

@@ -38,9 +38,15 @@ public class World
      * @param directoryName the directory holding a.txt, b.txt, ...
      * @throws IOException if a file cannot be read, is not in the expected
      *                     format, or if no countries are found
+     * @throws IllegalArgumentException if directoryName is null
      */
     public World(final String directoryName) throws IOException
     {
+        if(directoryName == null)
+        {
+            throw new IllegalArgumentException("The directory name must not be null");
+        }
+
         countries    = new HashMap<>();
         countryNames = new ArrayList<>();
 

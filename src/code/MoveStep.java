@@ -14,9 +14,15 @@ public class MoveStep extends ScriptStep
      *
      * @param offset where to go, relative to the arena centre (e.g. (0, -170)
      *               is above the centre)
+     * @throws IllegalArgumentException if offset is null
      */
     public MoveStep(final Vector2 offset)
     {
+        if(offset == null)
+        {
+            throw new IllegalArgumentException("The offset must not be null");
+        }
+
         this.offset = offset;
     }
 

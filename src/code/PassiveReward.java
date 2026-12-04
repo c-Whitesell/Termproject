@@ -12,9 +12,15 @@ public class PassiveReward extends Reward
      * Builds the reward.
      *
      * @param passive the passive to give
+     * @throws IllegalArgumentException if passive is null
      */
     public PassiveReward(final Passive passive)
     {
+        if(passive == null)
+        {
+            throw new IllegalArgumentException("The passive must not be null");
+        }
+
         this.passive = passive;
     }
 

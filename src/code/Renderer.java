@@ -118,10 +118,16 @@ public class Renderer
      * @param canvas  the canvas to draw on
      * @param sprites pixel-art sprites by name; anything without a sprite is
      *                drawn as a plain shape
+     * @throws IllegalArgumentException if a value is null
      */
     public Renderer(final Canvas             canvas,
                     final Map<String, Image> sprites)
     {
+        if(canvas == null || sprites == null)
+        {
+            throw new IllegalArgumentException("The canvas and sprites must not be null");
+        }
+
         this.canvas           = canvas;
         this.graphics         = canvas.getGraphicsContext2D();
         this.telegraphs       = new TelegraphPainter();

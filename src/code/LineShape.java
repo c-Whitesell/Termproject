@@ -19,13 +19,18 @@ public class LineShape extends AttackShape
      * @param angle     the direction the line runs, in radians (see Vector2.angle())
      * @param length    how far the line runs
      * @param halfWidth half of the line's width
-     * @throws IllegalArgumentException if length or halfWidth is not positive
+     * @throws IllegalArgumentException if start is null or length or halfWidth is not positive
      */
     public LineShape(final Vector2 start,
                      final double  angle,
                      final double  length,
                      final double  halfWidth)
     {
+        if(start == null)
+        {
+            throw new IllegalArgumentException("The start must not be null");
+        }
+
         if(length <= 0.0 || halfWidth <= 0.0)
         {
             throw new IllegalArgumentException("The length and width must be positive");

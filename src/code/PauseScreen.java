@@ -17,10 +17,16 @@ public class PauseScreen extends MenuScreen
      * Builds the screen, hidden.
      *
      * @param session the session the screen belongs to
+     * @throws IllegalArgumentException if session is null
      */
     public PauseScreen(final GameSession session)
     {
         super(PANEL_WIDTH, PANEL_Y);
+
+        if(session == null)
+        {
+            throw new IllegalArgumentException("The session must not be null");
+        }
 
         getPanel().getChildren().addAll(UiStyles.label("Paused", UiStyles.TITLE),
                                         wideButton("Resume (Esc)", session::resume),

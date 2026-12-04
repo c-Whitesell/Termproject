@@ -17,12 +17,18 @@ public class DonutShape extends AttackShape
      * @param center      the middle of the donut
      * @param innerRadius the radius of the safe hole
      * @param outerRadius the radius of the outside edge
-     * @throws IllegalArgumentException if the radii are not 0 &lt;= inner &lt; outer
+     * @throws IllegalArgumentException if center is null or the radii are not
+     *                                  0 &lt;= inner &lt; outer
      */
     public DonutShape(final Vector2 center,
                       final double  innerRadius,
                       final double  outerRadius)
     {
+        if(center == null)
+        {
+            throw new IllegalArgumentException("The centre must not be null");
+        }
+
         if(innerRadius < 0.0 || outerRadius <= innerRadius)
         {
             throw new IllegalArgumentException("The inner radius must be smaller " +

@@ -62,6 +62,7 @@ public class GameWindow
      * window is shown and stops when it is closed.
      *
      * @param title the window title
+     * @throws IllegalArgumentException if title is null
      */
     public GameWindow(final String title)
     {
@@ -69,6 +70,11 @@ public class GameWindow
         final List<BossDefinition> gauntlet;
         final Scene                scene;
         final double               startWidth;
+
+        if(title == null)
+        {
+            throw new IllegalArgumentException("The title must not be null");
+        }
 
         canvas       = new Canvas(GameConfig.VIRTUAL_WIDTH, GameConfig.VIRTUAL_HEIGHT);
         input        = new InputState();

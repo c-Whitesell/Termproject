@@ -114,6 +114,9 @@ public final class FxToolkit
         {
             stage = windowBuilder.get();
         }
+        // deliberately broad: whatever goes wrong while building the window,
+        // the console must be told, or it would wait forever for a window
+        // that never opens and the program would freeze
         catch(final RuntimeException e)
         {
             System.out.println("The window could not be opened. " + e.getMessage());

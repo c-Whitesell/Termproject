@@ -12,9 +12,15 @@ public class LevelUpReward extends Reward
      * Builds the reward.
      *
      * @param ability an owned ability below its top level
+     * @throws IllegalArgumentException if ability is null
      */
     public LevelUpReward(final Ability ability)
     {
+        if(ability == null)
+        {
+            throw new IllegalArgumentException("The ability must not be null");
+        }
+
         this.ability = ability;
     }
 
