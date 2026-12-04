@@ -1,0 +1,98 @@
+prompts.txt - working with an AI on the COMP2522 term project
+Connor Whitesell, set C
+
+How I used the AI
+-----------------
+I used Claude (an AI coding assistant) for MyGame, which became "Gauntlet of
+Embers", a boss-rush game where you dodge telegraphed attacks and build up
+your abilities between fights. WordGame and NumberGame were mostly my own
+code; for those I used the AI later to review them for safety and style.
+
+Instead of asking for a whole game in one message, I wrote one long "master
+prompt" that described the game I wanted and split it into six phases:
+  1. the window and a fixed-timestep game loop
+  2. the player, movement and dodging
+  3. the boss and its telegraphed attack shapes (circles, donuts, cones, lines)
+  4. abilities with a global cooldown (GCD) and off-GCD abilities
+  5. rewards between fights, evolutions and passives
+  6. menus, saving, polish and tests
+After each phase I ran the game, played it, and told the AI what felt wrong
+before moving on. Example prompts from that process:
+  - "Phase 3: bosses should be loaded from text files so I can design new
+    bosses without changing code."
+  - "Add combos: Bolt into Lance should hit harder, then Cleave or Flame Wave."
+  - "Make passives trigger each other, but stop it from looping forever."
+  - "The game has no sound when I play it."
+  - "Why does the MyGame window not get focus when I type M in the terminal?"
+
+The best parts
+--------------
+1. Splitting the work into phases. Because I gave the AI one phase at a time,
+   I could test each part before the next was built on top of it. When
+   something broke, I knew which phase it came from.
+
+2. Turning my ideas into real systems. Some ideas I had only as a feeling
+   ("the boss should warn you before it hits"), and the AI turned them into
+   concrete designs: attack telegraphs that fill up before they land, boss
+   phases, data files for bosses, and a guide that explains ability synergies
+   in the game. It also kept the game data-driven, so the three bosses are
+   text files that a Scanner reads.
+
+3. Explaining things I needed to understand. I asked it to walk me through
+   Maven and the pom.xml file, what the target folder is, and why the project
+   uses a helper class (FxToolkit) to open JavaFX windows from the terminal
+   menu. Those explanations are what I used for my technical video.
+
+4. Checking the boring but important things. It wrote 154 JUnit tests, added
+   argument checks to the constructors, and kept applications.txt pointing at
+   the right line numbers after the code changed.
+
+5. Fixing real problems quickly. JavaFX printed warnings every time a window
+   opened, and the game window did not come to the front when I typed M. In
+   both cases it explained the cause and fixed it.
+
+The worst parts
+---------------
+1. It did not follow my instructor's style rules until I told it. The code
+   was full of // comments, which my instructor does not like, and I had to
+   ask it to convert them to /* */ comments. I also had to remind it that
+   functional interfaces need @FunctionalInterface and overriding methods
+   need @Override. The rules were in my head, not in my prompt, so the lesson
+   is to put the course rules in the first message.
+
+2. It did not use packages. Everything was in one folder, with about 100
+   classes. I noticed this myself near the end, because packages are
+   something our instructor always stresses. The AI then reorganised the
+   project into packages, but it would have been easier from the start.
+
+3. "I checked everything" was not always true the way I expected. After it
+   said every overriding method had @Override, I found a method called play
+   in Main without it. It was not actually an override (just a helper with
+   the same name as the Playable method), but the name was confusing, so we
+   renamed it to launch. I learned to double-check its claims myself.
+
+4. Problems that were on my side. When I had no sound, the AI changed the
+   sound code even though the problem was my own setup. It is hard for the AI
+   to know what is happening on my computer, so I had to describe exactly
+   what I saw.
+
+5. Long conversations. The project took many sessions, and in long chats it
+   sometimes lost earlier details and I had to repeat things, like which
+   files were mine and which rules applied.
+
+6. Uniqueness. The assignment says the game must be unique, so I had to
+   check that the AI's ideas were not just a copy of an existing game. We
+   renamed the game and I made sure the mix of features (telegraphed boss
+   attacks, GCD combos, synergy passives, data-file bosses) was our own.
+
+What I would do differently
+---------------------------
+- Put the course rules (packages, /* */ comments, annotations, no var, only
+  course material) in the very first prompt.
+- Ask for tests at the same time as each feature, not at the end.
+- Verify each claim it makes by running the code or reading it myself.
+- Keep notes of decisions, so a new chat can pick up where the last ended.
+
+Overall, the AI was most useful as a fast partner that could build and
+explain, but I still had to be the one who knew the requirements, played the
+game, and caught the mistakes.
