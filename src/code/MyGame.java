@@ -16,7 +16,7 @@ public class MyGame implements Playable
     /**
      * The name of the game, shown in the menu and the window title.
      */
-    public static final String TITLE = "Boss Rush";
+    public static final String TITLE = "Gauntlet of Embers";
 
     @Override
     public void play()

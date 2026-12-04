@@ -1,4 +1,4 @@
-applications.txt - where each COMP2522 lesson is used in MyGame (Boss Rush).
+applications.txt - where each COMP2522 lesson is used in MyGame (Gauntlet of Embers).
 All files are in src/code unless another folder is given.
 
 lesson 1:   initializers (static initializer block)
