@@ -101,5 +101,5 @@ lesson 11:  design pattern: Visitor
 
 lesson 12:  concurrency
                 - FxToolkit.java line 59 (the terminal menu thread opens a window on the JavaFX thread)
-                - FxToolkit.java line 142 and FxToolkit.java line 158 (synchronized wait/notify until the window closes)
+                - FxToolkit.java line 159 and FxToolkit.java line 175 (synchronized wait/notify until the window closes)
                 - FxToolkit.java line 78 (Platform.runLater hands work to the JavaFX thread)

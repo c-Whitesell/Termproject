@@ -129,6 +129,23 @@ public final class FxToolkit
         stage.addEventHandler(WindowEvent.WINDOW_HIDDEN,
                               event -> Platform.runLater(FxToolkit::signalWindowClosed));
         stage.show();
+        bringToFront(stage);
+    }
+
+    /*
+     * The player typed the menu choice into the console, so the operating
+     * system treats the console as the active program and will not let a new
+     * window take the keyboard on its own (Windows protects against programs
+     * "stealing" focus). Making the window stay on top for a moment brings
+     * it in front of the console; then it asks for focus and goes back to
+     * being a normal window.
+     */
+    private static void bringToFront(final Stage stage)
+    {
+        stage.setAlwaysOnTop(true);
+        stage.toFront();
+        stage.requestFocus();
+        Platform.runLater(() -> stage.setAlwaysOnTop(false));
     }
 
     private static void waitForWindowToClose()
