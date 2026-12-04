@@ -17,7 +17,7 @@ public class NumberBoard
      */
     public static final int NUM_SLOTS = 20;
 
-    // the numbers in the game are at least 1, so 0 can mark an empty slot
+    /* the numbers in the game are at least 1, so 0 can mark an empty slot */
     private static final int EMPTY = 0;
 
     private final int[] slots;
@@ -137,7 +137,7 @@ public class NumberBoard
         return true;
     }
 
-    // the nearest filled slot to the left must not be higher than the number
+    /* the nearest filled slot to the left must not be higher than the number */
     private boolean fitsLeft(final int index,
                              final int number)
     {
@@ -152,7 +152,7 @@ public class NumberBoard
         return true;
     }
 
-    // the nearest filled slot to the right must not be lower than the number
+    /* the nearest filled slot to the right must not be lower than the number */
     private boolean fitsRight(final int index,
                               final int number)
     {

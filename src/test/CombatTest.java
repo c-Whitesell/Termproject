@@ -35,7 +35,7 @@ class CombatTest
         world  = new GameWorld(arena, BossLibrary.createTrainingSentinel(arena));
         input  = new InputState();
         player = world.getPlayer();
-        // aim at the player's own position so nothing else changes
+        /* aim at the player's own position so nothing else changes */
         input.mouseMoved(player.getPosition().add(0.0, -100.0));
     }
 
@@ -68,7 +68,7 @@ class CombatTest
     {
         world.startAttack(circleOnPlayer(Targeting.TRACK_PLAYER, 2.0, 0.5));
 
-        // walking during the tracking part does not help: it follows
+        /* walking during the tracking part does not help: it follows */
         input.keyPressed(KeyCode.D);
         run(1.4);
         input.keyReleased(KeyCode.D);
@@ -106,7 +106,7 @@ class CombatTest
     @Test
     void dodgingAsAnAttackLandsAvoidsTheDamage()
     {
-        // the attack is too big to walk out of in time
+        /* the attack is too big to walk out of in time */
         world.startAttack(new AttackDefinition("Huge", Targeting.SNAPSHOT_PLAYER,
                                                (origin, target, random) ->
                                                    List.of(new CircleShape(target, 500.0)),
@@ -128,7 +128,7 @@ class CombatTest
         press(KeyCode.SPACE);
         run(GameConfig.DODGE_SECONDS);
 
-        // walking alone would cover PLAYER_SPEED * time
+        /* walking alone would cover PLAYER_SPEED * time */
         assertTrue(player.getPosition().distanceTo(start) >
                    GameConfig.PLAYER_SPEED * GameConfig.DODGE_SECONDS * 2.0);
         assertFalse(player.getDodgeCooldown().isReady());
@@ -179,7 +179,7 @@ class CombatTest
         return player.getHealth().getCurrent();
     }
 
-    // presses a key for exactly one update
+    /* presses a key for exactly one update */
     private void press(final KeyCode key)
     {
         input.keyPressed(key);

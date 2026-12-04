@@ -81,7 +81,7 @@ public class ArenaPainter
         this.emberX    = new double[EMBER_COUNT];
         this.emberY    = new double[EMBER_COUNT];
 
-        // a fixed seed, so the sky looks the same every time
+        /* a fixed seed, so the sky looks the same every time */
         random = new Random(SCENERY_SEED);
 
         for(int i = 0; i < STAR_COUNT; i++)
@@ -134,7 +134,7 @@ public class ArenaPainter
         {
             final double y;
 
-            // embers drift up and wrap around to the bottom
+            /* embers drift up and wrap around to the bottom */
             y = floorMod(emberY[i] - seconds * EMBER_RISE_SPEED, GameConfig.VIRTUAL_HEIGHT);
             graphics.fillRect(Math.floor(emberX[i] + Math.sin(seconds + i) * 6.0), Math.floor(y),
                               EMBER_SIZE, EMBER_SIZE);
@@ -163,7 +163,7 @@ public class ArenaPainter
         graphics.drawImage(floorTexture(arena, theme),
                            center.getX() - radius, center.getY() - radius, radius * 2.0, radius * 2.0);
 
-        // light in the middle, shadow at the edge
+        /* light in the middle, shadow at the edge */
         graphics.setFill(new RadialGradient(0.0, 0.0, center.getX(), center.getY(), radius,
                                             false, CycleMethod.NO_CYCLE,
                                             new Stop(0.0, fade(theme.brighter(), 0.16)),
@@ -214,7 +214,7 @@ public class ArenaPainter
         paintRunes(center, radius + RIM_WIDTH / 2.0, theme, seconds);
     }
 
-    // small diamonds around the rim, each pulsing a little after the one before
+    /* small diamonds around the rim, each pulsing a little after the one before */
     private void paintRunes(final Vector2 center,
                             final double  radius,
                             final Color   theme,
@@ -231,7 +231,7 @@ public class ArenaPainter
             glow  = 0.35 + 0.65 * (1.0 + Math.sin(seconds * 2.5 - i * 0.6)) / 2.0;
 
             graphics.setFill(fade(theme.brighter().brighter(), glow));
-            // a diamond: top, right, bottom and left points
+            /* a diamond: top, right, bottom and left points */
             graphics.fillPolygon(new double[] { spot.getX(), spot.getX() + RUNE_SIZE,
                                                 spot.getX(), spot.getX() - RUNE_SIZE },
                                  new double[] { spot.getY() - RUNE_SIZE, spot.getY(),
@@ -240,7 +240,7 @@ public class ArenaPainter
         }
     }
 
-    // rings and a cross cut into the floor: a dark line with a light line below it
+    /* rings and a cross cut into the floor: a dark line with a light line below it */
     private void paintCarvings(final Vector2 center,
                                final double  radius)
     {
@@ -259,7 +259,7 @@ public class ArenaPainter
         graphics.strokeLine(center.getX(), center.getY() - radius, center.getX(), center.getY() + radius);
     }
 
-    // made the first time a colour is needed, then reused
+    /* made the first time a colour is needed, then reused */
     private Image floorTexture(final CircularArena arena,
                                final Color         theme)
     {
@@ -339,7 +339,7 @@ public class ArenaPainter
         graphics.strokeOval(center.getX() - radius, center.getY() - radius, radius * 2.0, radius * 2.0);
     }
 
-    // lighter for positive amounts, darker for negative ones
+    /* lighter for positive amounts, darker for negative ones */
     private static Color shade(final Color  color,
                                final double amount)
     {

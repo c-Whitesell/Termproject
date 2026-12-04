@@ -62,7 +62,7 @@ public class SoundEffects
         }
         catch(final LineUnavailableException | IllegalArgumentException | SecurityException e)
         {
-            // thrown when the computer has no usable audio output
+            /* thrown when the computer has no usable audio output */
             System.out.println("Sound effects are off: " + e.getMessage());
             available = false;
         }
@@ -133,7 +133,7 @@ public class SoundEffects
         final byte[]      data;
         final Clip[]      sound;
 
-        // 16-bit signed samples, one channel, least significant byte first
+        /* 16-bit signed samples, one channel, least significant byte first */
         format = new AudioFormat(SoundLibrary.SAMPLE_RATE, BITS_PER_SAMPLE, 1, true, false);
         data   = toBytes(samples);
         sound  = new Clip[CLIPS_PER_SOUND];
@@ -147,7 +147,7 @@ public class SoundEffects
         return sound;
     }
 
-    // each 16-bit sample becomes two bytes, low byte first
+    /* each 16-bit sample becomes two bytes, low byte first */
     private static byte[] toBytes(final short[] samples)
     {
         final byte[] bytes;

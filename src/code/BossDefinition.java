@@ -97,7 +97,7 @@ public class BossDefinition
         this.sprite       = "";
     }
 
-    // used by the "with" methods to copy a definition with one change
+    /* used by the "with" methods to copy a definition with one change */
     private BossDefinition(final BossDefinition original,
                            final boolean        milestone,
                            final double         moveSpeed,

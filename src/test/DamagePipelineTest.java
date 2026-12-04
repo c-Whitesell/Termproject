@@ -29,7 +29,7 @@ class DamagePipelineTest
         arena = GameWorld.createStandardArena();
         stats = new PlayerStats();
         bar   = AbilityLibrary.createStarterBar();
-        // no critical hits unless a test asks for them
+        /* no critical hits unless a test asks for them */
         stats.addCritChance(-stats.getCritChance());
         world = new GameWorld(arena, BossLibrary.createTrainingSentinel(arena),
                               position -> new Player(position, bar, stats));
@@ -117,7 +117,7 @@ class DamagePipelineTest
         bolt.levelUp();
         bolt.evolve(bolt.getEvolutionOptions().get(0));
 
-        // level 3 (+50%) and Overcharge (x1.6)
+        /* level 3 (+50%) and Overcharge (x1.6) */
         assertEquals(30.0 * 1.5 * 1.6, bolt.getDamage(), DELTA);
         assertEquals(0.15, bolt.getCritChanceBonus(), DELTA);
     }
@@ -135,7 +135,7 @@ class DamagePipelineTest
         assertEquals(9, burst.getProjectileCount());
     }
 
-    // hits the boss through the same path as an ability: a circle on the boss
+    /* hits the boss through the same path as an ability: a circle on the boss */
     private void hitBoss(final double  damage,
                          final Ability source)
     {

@@ -7,8 +7,10 @@
  */
 public class Cooldown
 {
-    // adding up 1/60 s steps is not exact in floating point, so a cooldown
-    // within a billionth of a second of zero counts as ready
+    /*
+     * adding up 1/60 s steps is not exact in floating point, so a cooldown
+     * within a billionth of a second of zero counts as ready
+     */
     private static final double TOLERANCE = 1e-9;
 
     private final double duration;

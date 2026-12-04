@@ -10,7 +10,7 @@ import java.util.List;
  */
 public final class ShapeFactories
 {
-    // scattered circles land within this share of the arena radius
+    /* scattered circles land within this share of the arena radius */
     private static final double SCATTER_SPREAD = 0.85;
 
     private ShapeFactories()

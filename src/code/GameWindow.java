@@ -100,7 +100,7 @@ public class GameWindow
         stage.setScene(scene);
         stage.setMinWidth(GameConfig.MIN_WINDOW_WIDTH);
         stage.setMinHeight(GameConfig.MIN_WINDOW_HEIGHT);
-        // Esc belongs to the game, so only F11 leaves fullscreen
+        /* Esc belongs to the game, so only F11 leaves fullscreen */
         stage.setFullScreenExitKeyCombination(KeyCombination.NO_MATCH);
         stage.setFullScreenExitHint(FULLSCREEN_HINT);
 
@@ -108,7 +108,7 @@ public class GameWindow
         root.heightProperty().addListener((property, oldHeight, newHeight) -> updateScale());
         connectInput(scene);
 
-        // the saved fullscreen setting applies once the window is open
+        /* the saved fullscreen setting applies once the window is open */
         stage.setOnShown(event ->
         {
             stage.setFullScreen(session.getSave().isFullscreen());
@@ -156,19 +156,19 @@ public class GameWindow
         return bosses;
     }
 
-    // given to the session; only called once the stage exists
+    /* given to the session; only called once the stage exists */
     private void closeStage()
     {
         stage.close();
     }
 
-    // given to the session; only called once the stage exists
+    /* given to the session; only called once the stage exists */
     private void switchFullscreen(final boolean fullscreen)
     {
         stage.setFullScreen(fullscreen);
     }
 
-    // the player's sprite plus every boss's, if it has one
+    /* the player's sprite plus every boss's, if it has one */
     private static List<String> spriteNames(final List<BossDefinition> gauntlet)
     {
         final List<String> names;
@@ -207,13 +207,13 @@ public class GameWindow
         layer.setMinSize(GameConfig.VIRTUAL_WIDTH, GameConfig.VIRTUAL_HEIGHT);
         layer.setPrefSize(GameConfig.VIRTUAL_WIDTH, GameConfig.VIRTUAL_HEIGHT);
         layer.setMaxSize(GameConfig.VIRTUAL_WIDTH, GameConfig.VIRTUAL_HEIGHT);
-        // clicks on empty parts of the HUD reach the scene; menu buttons still work
+        /* clicks on empty parts of the HUD reach the scene; menu buttons still work */
         layer.setPickOnBounds(false);
 
         return layer;
     }
 
-    // as big as possible, up to 1280 x 720, while fitting on the screen
+    /* as big as possible, up to 1280 x 720, while fitting on the screen */
     private static double chooseStartWidth()
     {
         final Rectangle2D screen;
@@ -242,11 +242,11 @@ public class GameWindow
 
         if(scale <= 0.0)
         {
-            // the window has not been laid out yet
+            /* the window has not been laid out yet */
             return;
         }
 
-        // whole pixels avoid blurry edges on the canvas
+        /* whole pixels avoid blurry edges on the canvas */
         canvas.setWidth(Math.floor(GameConfig.VIRTUAL_WIDTH * scale));
         canvas.setHeight(Math.floor(GameConfig.VIRTUAL_HEIGHT * scale));
 
@@ -272,7 +272,7 @@ public class GameWindow
         });
     }
 
-    // window keys are handled here; every key is also passed on to the game
+    /* window keys are handled here; every key is also passed on to the game */
     private void handleKeyPressed(final KeyEvent event)
     {
         final KeyCode key;
@@ -296,7 +296,7 @@ public class GameWindow
         event.consume();
     }
 
-    // converts the mouse from window pixels to virtual pixels
+    /* converts the mouse from window pixels to virtual pixels */
     private void handleMouse(final MouseEvent event)
     {
         final Point2D onCanvas;

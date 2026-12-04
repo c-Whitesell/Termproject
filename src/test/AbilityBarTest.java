@@ -40,7 +40,7 @@ class AbilityBarTest
     void gcdAbilitiesShareOneCooldown()
     {
         assertTrue(bar.tryActivate(0, null, null));
-        // the other GCD ability is blocked by the shared GCD
+        /* the other GCD ability is blocked by the shared GCD */
         assertFalse(bar.tryActivate(1, null, null));
 
         update(GCD);
@@ -55,9 +55,9 @@ class AbilityBarTest
     {
         bar.tryActivate(0, null, null);
 
-        // usable straight after a GCD ability
+        /* usable straight after a GCD ability */
         assertTrue(bar.tryActivate(2, null, null));
-        // but not again until its own cooldown is over
+        /* but not again until its own cooldown is over */
         update(GCD);
         assertFalse(bar.tryActivate(2, null, null));
 
@@ -80,7 +80,7 @@ class AbilityBarTest
         bar.tryActivate(0, null, null);
         update(GCD - 0.2);
 
-        // 0.2 s early: inside the queue window
+        /* 0.2 s early: inside the queue window */
         assertFalse(bar.tryActivate(1, null, null));
         assertEquals(0, gcdTwo.uses);
 
@@ -115,7 +115,7 @@ class AbilityBarTest
         assertThrows(IllegalArgumentException.class, () -> bar.tryActivate(6, null, null));
     }
 
-    // runs the bar's updates in 1/60 s steps, as the game does
+    /* runs the bar's updates in 1/60 s steps, as the game does */
     private void update(final double seconds)
     {
         final int steps;
@@ -128,7 +128,7 @@ class AbilityBarTest
         }
     }
 
-    // an ability that only counts how often it is used
+    /* an ability that only counts how often it is used */
     private static class CountingAbility extends Ability
     {
         private int uses;

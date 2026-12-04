@@ -75,14 +75,14 @@ class BossPhaseTest
         run(TICK);
         run(GameConfig.PHASE_TRANSITION_SECONDS + 1.0);
 
-        // the second phase always uses its two-attack combo
+        /* the second phase always uses its two-attack combo */
         assertEquals(2, world.getAttacks().size());
     }
 
     @Test
     void landedAttackAppliesItsStatusEffect()
     {
-        // the first phase's only attack is a burning circle on the player
+        /* the first phase's only attack is a burning circle on the player */
         run(0.5 + 1.0 + TICK);
 
         assertTrue(world.getPlayer().getStatusEffects().has(StatusType.BURN));
@@ -98,7 +98,7 @@ class BossPhaseTest
         assertFalse(world.getPlayer().getStatusEffects().has(StatusType.BURN));
     }
 
-    // phase 1 at full health; phase 2 from half health, always using a combo
+    /* phase 1 at full health; phase 2 from half health, always using a combo */
     private static BossDefinition createTwoPhaseBoss()
     {
         final AttackDefinition             burningOrb;

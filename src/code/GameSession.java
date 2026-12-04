@@ -30,7 +30,7 @@ import javafx.scene.layout.Pane;
  */
 public class GameSession
 {
-    // which part of the flow is showing
+    /* which part of the flow is showing */
     private enum Screen
     {
         MAIN_MENU,
@@ -120,7 +120,7 @@ public class GameSession
             uiRoot.getChildren().add(menu.getNode());
         }
 
-        // clicks on empty parts of the UI layer fall through to the game
+        /* clicks on empty parts of the UI layer fall through to the game */
         uiRoot.setPickOnBounds(false);
         hud.getNode().setMouseTransparent(true);
 
@@ -187,7 +187,7 @@ public class GameSession
 
         if(settingsReturn == Screen.COMBAT)
         {
-            // back to the (still paused) fight's pause menu
+            /* back to the (still paused) fight's pause menu */
             showOnly(Screen.COMBAT, pause);
         }
         else
@@ -275,7 +275,7 @@ public class GameSession
                 break;
 
             default:
-                // the result pause and the intermission ignore Esc
+                /* the result pause and the intermission ignore Esc */
                 break;
         }
     }
@@ -438,7 +438,7 @@ public class GameSession
         return world;
     }
 
-    // hides every menu screen, then shows one; the HUD only shows during fights
+    /* hides every menu screen, then shows one; the HUD only shows during fights */
     private void showOnly(final Screen     newScreen,
                           final MenuScreen menu)
     {
@@ -468,7 +468,7 @@ public class GameSession
         takeKeyboardFocus();
     }
 
-    // takes the keyboard back from any menu control, so Space and 1-6 reach the game
+    /* takes the keyboard back from any menu control, so Space and 1-6 reach the game */
     private void takeKeyboardFocus()
     {
         if(uiRoot.getScene() != null)
@@ -477,8 +477,10 @@ public class GameSession
         }
     }
 
-    // each kind of event makes its sound (and visual reaction) at most once
-    // per update, so a burst of projectiles does not stack up
+    /*
+     * each kind of event makes its sound (and visual reaction) at most once
+     * per update, so a burst of projectiles does not stack up
+     */
     private void playSounds()
     {
         final Set<GameEvent> played;
@@ -530,7 +532,7 @@ public class GameSession
         resultSecondsLeft = GameConfig.RESULT_PAUSE_SECONDS;
     }
 
-    // the guaranteed reward grows with each boss; the bonuses are optional extras
+    /* the guaranteed reward grows with each boss; the bonuses are optional extras */
     private void awardEmbers()
     {
         final boolean flawless;
@@ -561,7 +563,7 @@ public class GameSession
         earnedText = "+" + total + " Embers" + describeBonuses(flawless, swift);
     }
 
-    // e.g. " (flawless bonus, swift bonus)", or "" with no bonus
+    /* e.g. " (flawless bonus, swift bonus)", or "" with no bonus */
     private static String describeBonuses(final boolean flawless,
                                           final boolean swift)
     {
@@ -603,7 +605,7 @@ public class GameSession
     {
         if(retrying)
         {
-            // same fight, same build, same starting health
+            /* same fight, same build, same starting health */
             retrying = false;
             world.restart();
             screen = Screen.COMBAT;

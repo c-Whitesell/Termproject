@@ -27,7 +27,7 @@ import java.util.function.Function;
  */
 public class GameWorld
 {
-    // how far damage numbers are spread sideways so they do not overlap
+    /* how far damage numbers are spread sideways so they do not overlap */
     private static final double TEXT_SPREAD             = 30.0;
     private static final double BONUS_BOLT_SPEED        = 640.0;
     private static final double BONUS_BOLT_RADIUS       = 5.0;
@@ -35,8 +35,10 @@ public class GameWorld
     private static final double BONUS_BOLT_SPREAD       = 0.25;
     private static final double CHAIN_EXPLOSION_OFFSET  = 30.0;
 
-    // a CircularArena rather than any Arena, because Renderer needs its radius
-    // to draw it; other shapes would each need their own drawing code
+    /*
+     * a CircularArena rather than any Arena, because Renderer needs its radius
+     * to draw it; other shapes would each need their own drawing code
+     */
     private final CircularArena             arena;
     private final BossDefinition            bossDefinition;
     private final Function<Vector2, Player> playerFactory;
@@ -264,7 +266,7 @@ public class GameWorld
 
         restored = player.getHealth().heal(amount);
 
-        // tiny lifesteal heals are not shown, so the numbers stay readable
+        /* tiny lifesteal heals are not shown, so the numbers stay readable */
         if(restored >= 1.0)
         {
             addText(player.getPosition().add(0.0, -TEXT_SPREAD), "+" + formatNumber(restored),
@@ -464,7 +466,7 @@ public class GameWorld
         texts.removeIf(FloatingText::isExpired);
     }
 
-    // burns tick on both sides; the damage numbers show where it came from
+    /* burns tick on both sides; the damage numbers show where it came from */
     private void updateStatusEffects(final double seconds)
     {
         final double playerBurn;
@@ -542,7 +544,7 @@ public class GameWorld
 
         if(dealt <= 0.0)
         {
-            // the boss is between phases and cannot be hurt
+            /* the boss is between phases and cannot be hurt */
             return;
         }
 
@@ -568,13 +570,13 @@ public class GameWorld
         }
     }
 
-    // true if a hit this deep in a chain may still set off another hit
+    /* true if a hit this deep in a chain may still set off another hit */
     private static boolean canTrigger(final int depth)
     {
         return depth < GameConfig.MAX_CHAIN_DEPTH;
     }
 
-    // Arc Surge: bolts fly from the player at the boss, fanned out slightly
+    /* Arc Surge: bolts fly from the player at the boss, fanned out slightly */
     private void fireBonusBolts(final int count,
                                 final int depth)
     {
@@ -600,7 +602,7 @@ public class GameWorld
         }
     }
 
-    // Combustion: a critical hit on a burning boss bursts the burn for extra damage
+    /* Combustion: a critical hit on a burning boss bursts the burn for extra damage */
     private void combust(final double multiplier,
                          final int    depth)
     {
@@ -689,7 +691,7 @@ public class GameWorld
         healPlayer(healing);
     }
 
-    // a landed boss attack: damage first, then its status effect
+    /* a landed boss attack: damage first, then its status effect */
     private void hitPlayer(final AttackDefinition attack)
     {
         final boolean landed;
@@ -714,7 +716,7 @@ public class GameWorld
         }
     }
 
-    // a lethal attack: only a dodge saves the player
+    /* a lethal attack: only a dodge saves the player */
     private boolean killPlayer()
     {
         if(player.isInvulnerable())
@@ -766,8 +768,10 @@ public class GameWorld
         return true;
     }
 
-    // places the text a little to the side and up or down at random, so
-    // many hits at once (e.g. a chain of explosions) stay readable
+    /*
+     * places the text a little to the side and up or down at random, so
+     * many hits at once (e.g. a chain of explosions) stay readable
+     */
     private void addText(final Vector2           position,
                          final String            text,
                          final FloatingText.Kind kind)

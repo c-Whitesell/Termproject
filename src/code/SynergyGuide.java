@@ -76,7 +76,7 @@ public final class SynergyGuide
         return lines;
     }
 
-    // a passive with its partner is active; a passive without one gets a hint
+    /* a passive with its partner is active; a passive without one gets a hint */
     private static void describePair(final List<String> lines,
                                      final boolean      hasPassive,
                                      final boolean      hasPartner,
@@ -98,7 +98,7 @@ public final class SynergyGuide
         }
     }
 
-    // true if the ability's hits set the boss on fire
+    /* true if the ability's hits set the boss on fire */
     private static boolean burns(final Ability ability)
     {
         final StatusEffect effect;

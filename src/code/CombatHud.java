@@ -159,7 +159,7 @@ public class CombatHud
 
         if(boss != shownBoss)
         {
-            // a new fight has started: mark where its phases begin
+            /* a new fight has started: mark where its phases begin */
             shownBoss = boss;
             buildPhaseMarks(boss);
         }
@@ -170,7 +170,7 @@ public class CombatHud
         updateCastBar(boss, world.getAttacks());
     }
 
-    // e.g. "Astral Arbiter  ·  Phase 2 of 2  ·  Milestone, attempt 3"
+    /* e.g. "Astral Arbiter  ·  Phase 2 of 2  ·  Milestone, attempt 3" */
     private static String describeBoss(final Boss boss,
                                        final int  attempt)
     {
@@ -243,7 +243,7 @@ public class CombatHud
         castFill.setWidth(CAST_BAR_WIDTH * Math.max(0.0, progress));
     }
 
-    // one label per kind of status effect, shown only while that effect is active
+    /* one label per kind of status effect, shown only while that effect is active */
     private Map<StatusType, Label> buildStatusRow()
     {
         final Map<StatusType, Label> labels;
@@ -381,7 +381,7 @@ public class CombatHud
         outcome.setVisible(true);
     }
 
-    // e.g. 72.4 seconds becomes "1:12"
+    /* e.g. 72.4 seconds becomes "1:12" */
     private static String formatTime(final double seconds)
     {
         final long wholeSeconds;
@@ -405,7 +405,7 @@ public class CombatHud
         return label;
     }
 
-    // a label as wide as the screen with its text centred
+    /* a label as wide as the screen with its text centred */
     private Label centredLabel(final String style,
                                final double y)
     {
@@ -419,7 +419,7 @@ public class CombatHud
         return label;
     }
 
-    // adds a bar's dark background and returns its coloured fill
+    /* adds a bar's dark background and returns its coloured fill */
     private Rectangle addBar(final double x,
                              final double y,
                              final double width,
@@ -504,7 +504,7 @@ public class CombatHud
             return node;
         }
 
-        // the next ability in a combo gets a thick gold border
+        /* the next ability in a combo gets a thick gold border */
         void update(final Ability  ability,
                     final Cooldown globalCooldown,
                     final boolean  nextInCombo)
@@ -544,7 +544,7 @@ public class CombatHud
             showCooldown(cooldown.getFractionRemaining(), cooldown.getRemaining());
         }
 
-        // the cover shrinks from the top, so the slot "fills back in" from the top down
+        /* the cover shrinks from the top, so the slot "fills back in" from the top down */
         private void showCooldown(final double fraction,
                                   final double secondsLeft)
         {

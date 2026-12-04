@@ -28,7 +28,7 @@ import java.util.stream.Collectors;
  */
 public class Boss extends Combatant
 {
-    // a short pause after a phase transition before the first new attack
+    /* a short pause after a phase transition before the first new attack */
     private static final double AFTER_TRANSITION_DELAY = 0.8;
 
     private final BossDefinition definition;
@@ -233,7 +233,7 @@ public class Boss extends Combatant
         return definition.getVisualRadius();
     }
 
-    // steps towards the move target, stopping exactly on it
+    /* steps towards the move target, stopping exactly on it */
     private void walk(final double seconds)
     {
         final Vector2 toTarget;
@@ -258,7 +258,7 @@ public class Boss extends Combatant
         }
     }
 
-    // runs the next step of a scripted phase, going back to the top at the end
+    /* runs the next step of a scripted phase, going back to the top at the end */
     private void runNextScriptStep(final GameWorld world)
     {
         final List<ScriptStep> script;
@@ -281,7 +281,7 @@ public class Boss extends Combatant
                getHealth().getFraction() <= phases.get(phaseIndex + 1).getHealthThreshold();
     }
 
-    // starts one attack or a combo, then waits for the longest of them
+    /* starts one attack or a combo, then waits for the longest of them */
     private void startNextAttacks(final GameWorld world)
     {
         final BossPhase              phase;
@@ -313,7 +313,7 @@ public class Boss extends Combatant
         secondsUntilNextAttack = longest;
     }
 
-    // a random attack, but never the same one twice in a row
+    /* a random attack, but never the same one twice in a row */
     private AttackDefinition chooseSingleAttack(final BossPhase phase,
                                                 final Random    random)
     {
@@ -326,7 +326,7 @@ public class Boss extends Combatant
 
         if(choices.isEmpty())
         {
-            // the phase has only one attack, so it has to repeat
+            /* the phase has only one attack, so it has to repeat */
             return phase.getAttacks().get(0);
         }
 

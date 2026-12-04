@@ -89,7 +89,7 @@ public class RunSummaryScreen extends MenuScreen
         build.setText(describeBuild(run));
     }
 
-    // equipped abilities with their levels and evolutions, then passives
+    /* equipped abilities with their levels and evolutions, then passives */
     private static String describeBuild(final RunState run)
     {
         final StringBuilder text;

@@ -132,7 +132,7 @@ class ComboTest
         }
     }
 
-    // a GCD ability that remembers how strong it was when last used
+    /* a GCD ability that remembers how strong it was when last used */
     private static class PowerRecorder extends Ability
     {
         private double lastPower;

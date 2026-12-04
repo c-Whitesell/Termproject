@@ -12,8 +12,10 @@ import javafx.scene.input.KeyCode;
  */
 public class Player extends Combatant
 {
-    // Cooldown is used here as a general countdown timer: "ready" means
-    // the dash, the invulnerability or the shield has run out
+    /*
+     * Cooldown is used here as a general countdown timer: "ready" means
+     * the dash, the invulnerability or the shield has run out
+     */
     private final AbilityBar  abilities;
     private final PlayerStats stats;
     private final Cooldown    dodgeCooldown;
@@ -274,7 +276,7 @@ public class Player extends Combatant
         }
     }
 
-    // keeps the last aim if the mouse is exactly on the player
+    /* keeps the last aim if the mouse is exactly on the player */
     private void updateAim(final Vector2 mousePosition)
     {
         final Vector2 toMouse;
@@ -287,8 +289,10 @@ public class Player extends Combatant
         }
     }
 
-    // dodges the way the player is walking, or towards the mouse if standing
-    // still; returns false if the dodge is still on cooldown
+    /*
+     * dodges the way the player is walking, or towards the mouse if standing
+     * still; returns false if the dodge is still on cooldown
+     */
     private boolean tryDodge(final Vector2 moveDirection)
     {
         if(!dodgeCooldown.isReady())
@@ -329,7 +333,7 @@ public class Player extends Combatant
         }
         else
         {
-            // a slow affects walking but not the dodge dash
+            /* a slow affects walking but not the dodge dash */
             velocity = moveDirection.multiply(GameConfig.PLAYER_SPEED *
                                               getStatusEffects().getSpeedMultiplier());
         }
@@ -355,7 +359,7 @@ public class Player extends Combatant
 
         if(away.length() == 0.0)
         {
-            // exactly on top: push straight down
+            /* exactly on top: push straight down */
             return other.getHitboxCenter().add(0.0, minimumDistance);
         }
 
@@ -378,7 +382,7 @@ public class Player extends Combatant
         return new Vector2(dx, dy).normalize();
     }
 
-    // +1 if only the positive key is held, -1 if only the negative one, else 0
+    /* +1 if only the positive key is held, -1 if only the negative one, else 0 */
     private static double axis(final InputState input,
                                final KeyCode    positive,
                                final KeyCode    negative)

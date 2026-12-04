@@ -24,7 +24,7 @@ public class MyGame implements Playable
         FxToolkit.showAndWait(this::buildWindow);
     }
 
-    // runs on the JavaFX thread
+    /* runs on the JavaFX thread */
     private Stage buildWindow()
     {
         final GameWindow window;

@@ -93,7 +93,7 @@ public class IntermissionScreen extends MenuScreen
             loadoutRow.getChildren().add(buildSlotBox(slot));
         }
 
-        // a long list of owned abilities scrolls instead of pushing the panel off screen
+        /* a long list of owned abilities scrolls instead of pushing the panel off screen */
         ownedScroll = new ScrollPane(ownedList);
         ownedScroll.setPrefViewportHeight(OWNED_HEIGHT);
         ownedScroll.setFitToWidth(true);
@@ -135,7 +135,7 @@ public class IntermissionScreen extends MenuScreen
         show();
     }
 
-    // fills in the victory, new reward choices, the loadout and the next boss
+    /* fills in the victory, new reward choices, the loadout and the next boss */
     @Override
     protected void refresh()
     {
@@ -176,7 +176,7 @@ public class IntermissionScreen extends MenuScreen
         rerolls = session.getRun().getRerollsLeft();
         rerollButton.setText("Reroll (" + rerolls + " left)");
         rerollButton.setDisable(rerolls <= 0 || rewardTaken);
-        // with nothing to offer, the player may simply continue
+        /* with nothing to offer, the player may simply continue */
         continueButton.setDisable(!rewards.isEmpty() && !rewardTaken);
     }
 
@@ -239,7 +239,7 @@ public class IntermissionScreen extends MenuScreen
         return box;
     }
 
-    // index 0 is "(empty)"; index i is the (i - 1)th owned ability
+    /* index 0 is "(empty)"; index i is the (i - 1)th owned ability */
     private void changeSlot(final int slot,
                             final int index)
     {
@@ -318,7 +318,7 @@ public class IntermissionScreen extends MenuScreen
         refreshing = false;
     }
 
-    // the build's synergies, or a pointer to where they come from
+    /* the build's synergies, or a pointer to where they come from */
     private static String describeSynergies(final RunState run)
     {
         final List<String> lines;
@@ -334,7 +334,7 @@ public class IntermissionScreen extends MenuScreen
         return String.join("\n", lines);
     }
 
-    // e.g. "Arcane Bolt   Lv 2   GCD, Damage   (slot 1)   Fires a projectile for 38 damage."
+    /* e.g. "Arcane Bolt   Lv 2   GCD, Damage   (slot 1)   Fires a projectile for 38 damage." */
     private static String describeOwned(final Ability  ability,
                                         final RunState run)
     {

@@ -37,7 +37,7 @@ public class PauseScreen extends MenuScreen
     @Override
     protected void refresh()
     {
-        // nothing on this screen changes
+        /* nothing on this screen changes */
     }
 
     private static Button wideButton(final String   text,

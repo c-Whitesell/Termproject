@@ -249,7 +249,7 @@ public class Score
         }
         catch(final IllegalArgumentException e)
         {
-            // e.g. a negative count typed into the file by hand
+            /* e.g. a negative count typed into the file by hand */
             throw new IOException("A score in " + fileName + " is not valid: " + e.getMessage());
         }
     }

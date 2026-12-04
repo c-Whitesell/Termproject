@@ -72,7 +72,8 @@ class SafetyTest
         assertThrows(IllegalArgumentException.class,
                      () -> new Projectile(Vector2.ZERO, Vector2.ZERO, 0.0, 10.0, 1.0, null));
         assertThrows(IllegalArgumentException.class, () -> new AreaFlash(null, true));
-        assertThrows(IllegalArgumentException.class, () -> new FloatingText(Vector2.ZERO, null, FloatingText.Kind.INFO));
+        assertThrows(IllegalArgumentException.class,
+                     () -> new FloatingText(Vector2.ZERO, null, FloatingText.Kind.INFO));
         assertThrows(IllegalArgumentException.class, () -> new MoveStep(null));
         assertThrows(IllegalArgumentException.class, () -> new SaveFile(null));
         assertThrows(IllegalArgumentException.class, () -> new RunState(null, 2));

@@ -7,7 +7,7 @@
  */
 public abstract class Combatant
 {
-    // how long the white flash lasts after being hit
+    /* how long the white flash lasts after being hit */
     private static final double HIT_FLASH_SECONDS = 0.12;
 
     private final Health        health;

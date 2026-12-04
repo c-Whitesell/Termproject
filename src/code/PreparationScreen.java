@@ -141,7 +141,7 @@ public class PreparationScreen extends MenuScreen
         return box;
     }
 
-    // an ability can only be in one slot, so choosing it empties any other slot holding it
+    /* an ability can only be in one slot, so choosing it empties any other slot holding it */
     private void slotChanged(final int slot)
     {
         final int chosen;
@@ -166,7 +166,7 @@ public class PreparationScreen extends MenuScreen
         updateReview();
     }
 
-    // one line per chosen ability, e.g. "1. Arcane Bolt (GCD, Damage): Fires a projectile for 30 damage."
+    /* one line per chosen ability, e.g. "1. Arcane Bolt (GCD, Damage): Fires a projectile for 30 damage." */
     private void updateReview()
     {
         final List<String> loadout;
@@ -198,7 +198,7 @@ public class PreparationScreen extends MenuScreen
         startButton.setDisable(loadout.stream().allMatch(id -> id == null));
     }
 
-    // the chosen ability id for each slot, or null for an empty slot
+    /* the chosen ability id for each slot, or null for an empty slot */
     private List<String> chosenLoadout()
     {
         final List<String> loadout;

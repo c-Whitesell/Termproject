@@ -82,7 +82,7 @@ public class SettingsScreen extends MenuScreen
         refreshing = false;
     }
 
-    // copies the controls into the save data and applies them at once
+    /* copies the controls into the save data and applies them at once */
     private void changed()
     {
         final SaveData save;

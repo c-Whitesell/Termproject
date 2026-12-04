@@ -34,7 +34,7 @@ class InputStateTest
     {
         input.keyPressed(KeyCode.SPACE);
         input.endTick();
-        // the operating system repeats key-down events while a key is held
+        /* the operating system repeats key-down events while a key is held */
         input.keyPressed(KeyCode.SPACE);
 
         assertFalse(input.wasPressed(KeyCode.SPACE));

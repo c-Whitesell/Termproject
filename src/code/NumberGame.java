@@ -64,7 +64,7 @@ public class NumberGame implements Playable
         FxToolkit.showAndWait(this::buildWindow);
     }
 
-    // runs on the JavaFX thread; FxToolkit shows the window
+    /* runs on the JavaFX thread; FxToolkit shows the window */
     private Stage buildWindow()
     {
         final BorderPane root;
@@ -153,7 +153,7 @@ public class NumberGame implements Playable
         }
     }
 
-    // picks the next number; if it cannot be placed anywhere the game is lost
+    /* picks the next number; if it cannot be placed anywhere the game is lost */
     private void showNextNumber()
     {
         currentNumber = random.nextInt(MAX_NUMBER - MIN_NUMBER + 1) + MIN_NUMBER;
@@ -172,7 +172,7 @@ public class NumberGame implements Playable
     {
         if(!gameInProgress || !board.isEmpty(index))
         {
-            // clicks on filled slots are ignored
+            /* clicks on filled slots are ignored */
             return;
         }
 
@@ -275,7 +275,7 @@ public class NumberGame implements Playable
         stage.close();
     }
 
-    // runs when the window closes, whether by Quit or by the window's close button
+    /* runs when the window closes, whether by Quit or by the window's close button */
     private void handleWindowHidden()
     {
         if(statistics.getNumGamesPlayed() > 0)

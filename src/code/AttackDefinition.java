@@ -102,7 +102,7 @@ public class AttackDefinition
         this.lethal          = false;
     }
 
-    // used by withPace and asLethal to copy a definition with changes
+    /* used by withPace and asLethal to copy a definition with changes */
     private AttackDefinition(final AttackDefinition original,
                              final double           pace,
                              final boolean          lethal)

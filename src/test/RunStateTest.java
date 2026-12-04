@@ -118,7 +118,7 @@ class RunStateTest
 
         run.recordEncounter(world);
 
-        // 30 left + 40% of 100 recovered
+        /* 30 left + 40% of 100 recovered */
         assertEquals(70.0, run.getPlayerHealth(), DELTA);
         assertEquals(1, run.getBossesDefeated());
     }

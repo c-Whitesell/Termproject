@@ -19,11 +19,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class SoundLibraryTest
 {
-    // a sound quieter than this share of full volume would be hard to hear
+    /* a sound quieter than this share of full volume would be hard to hear */
     private static final double MIN_PEAK_SHARE    = 0.1;
-    // a sound longer than this would drag on after short actions
+    /* a sound longer than this would drag on after short actions */
     private static final double MAX_SECONDS       = 1.2;
-    // samples stuck at full volume mean the tones were added up too loudly
+    /* samples stuck at full volume mean the tones were added up too loudly */
     private static final double MAX_CLIPPED_SHARE = 0.01;
 
     @Test

@@ -22,7 +22,7 @@ class MilestoneTest
     private static final double        DELTA = 1e-6;
     private static final CircularArena ARENA = GameWorld.createStandardArena();
 
-    // a scripted boss: walk up, orb, wait, orb + ring, walk back, loop
+    /* a scripted boss: walk up, orb, wait, orb + ring, walk back, loop */
     private static final String SCRIPTED =
         "[boss]\n" +
         "name: Scripted\nhealth: 1000\nhitbox: 40\nsize: 50\nopening: 0.5\nspeed: 100\nmilestone: yes\n" +
@@ -47,7 +47,7 @@ class MilestoneTest
         started   = new ArrayList<>();
         lastCount = 0;
 
-        // keep the player alive and out of the way for two full loops
+        /* keep the player alive and out of the way for two full loops */
         for(int i = 0; i < 60 * 14; i++)
         {
             world.getPlayer().getHealth().heal(100.0);
@@ -79,7 +79,7 @@ class MilestoneTest
         input  = new InputState();
         target = ARENA.getCenter().add(0.0, -100.0);
 
-        // 0.5 s opening delay, then 100 pixels at 100 pixels per second
+        /* 0.5 s opening delay, then 100 pixels at 100 pixels per second */
         run(world, input, 0.5 + 0.5);
         assertTrue(world.getBoss().isMoving());
 

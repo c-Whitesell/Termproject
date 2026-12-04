@@ -13,7 +13,7 @@ import java.util.Map;
  */
 public class StatusEffects
 {
-    // a slow can never take away more than this share of speed
+    /* a slow can never take away more than this share of speed */
     private static final double MAX_SLOW = 0.8;
 
     private final Map<StatusType, StatusEffect> effects;

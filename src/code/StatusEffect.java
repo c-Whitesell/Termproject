@@ -84,7 +84,7 @@ public class StatusEffect
      */
     public boolean isExpired()
     {
-        // the tolerance stops 1/60 s steps from leaving a sliver of time
+        /* the tolerance stops 1/60 s steps from leaving a sliver of time */
         return secondsLeft <= 1e-9;
     }
 

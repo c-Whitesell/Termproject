@@ -114,7 +114,7 @@ public final class SpriteLoader
         return draw(rows, palette);
     }
 
-    // entries such as "B=#4fc3f7"; Color.web throws IllegalArgumentException for bad colours
+    /* entries such as "B=#4fc3f7"; Color.web throws IllegalArgumentException for bad colours */
     private static void readPalette(final String                entries,
                                     final Map<Character, Color> palette)
     {

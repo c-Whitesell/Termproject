@@ -21,7 +21,7 @@ import java.util.Random;
  */
 public class World
 {
-    // there is no country data file for the letter x
+    /* there is no country data file for the letter x */
     private static final String FILE_LETTERS       = "abcdefghijklmnopqrstuvyz";
     private static final String FILE_EXTENSION     = ".txt";
     private static final int    FACTS_PER_COUNTRY  = 3;

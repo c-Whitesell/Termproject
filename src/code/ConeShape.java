@@ -70,7 +70,7 @@ public class ConeShape extends AttackShape
 
         if(distance <= bodyRadius)
         {
-            // the body is on top of the cone's point
+            /* the body is on top of the cone's point */
             return true;
         }
 
@@ -123,7 +123,7 @@ public class ConeShape extends AttackShape
         return range;
     }
 
-    // the difference between two angles, from -PI to PI
+    /* the difference between two angles, from -PI to PI */
     private static double angleBetween(final double first,
                                        final double second)
     {

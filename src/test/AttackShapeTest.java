@@ -14,7 +14,7 @@ class AttackShapeTest
 {
     private static final Vector2 ORIGIN = new Vector2(100.0, 100.0);
     private static final double  BODY   = 10.0;
-    // pointing right; Vector2.angle() of (1, 0)
+    /* pointing right; Vector2.angle() of (1, 0) */
     private static final double  RIGHT  = 0.0;
 
     @Test
@@ -62,7 +62,7 @@ class AttackShapeTest
     {
         final ConeShape cone;
 
-        // pointing left (angle PI): checks the angle wrap-around at +PI/-PI
+        /* pointing left (angle PI): checks the angle wrap-around at +PI/-PI */
         cone = new ConeShape(ORIGIN, Math.PI, Math.toRadians(30.0), 200.0);
 
         assertTrue(cone.hits(ORIGIN.add(-100.0, 10.0), BODY));

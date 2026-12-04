@@ -116,7 +116,7 @@ class BossLoaderTest
     @Test
     void misspelledKeyIsReported()
     {
-        // a misspelled required key is reported as missing; an optional one as unknown
+        /* a misspelled required key is reported as missing; an optional one as unknown */
         assertProblem(VALID.replace("damage: 30", "damgae: 30"), "missing \"damage\"");
         assertProblem(VALID.replace("effect: burn", "efect: burn"), "unknown key");
     }

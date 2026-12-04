@@ -143,7 +143,7 @@ public class Renderer
         this.shakeSecondsLeft = 0.0;
         this.shakeDuration    = 1.0;
 
-        // keep pixel art crisp when images are scaled up
+        /* keep pixel art crisp when images are scaled up */
         graphics.setImageSmoothing(false);
     }
 
@@ -279,7 +279,7 @@ public class Renderer
         }
     }
 
-    // moves the whole picture by a small random amount that fades out
+    /* moves the whole picture by a small random amount that fades out */
     private void applyShake(final double frameSeconds)
     {
         double offsetX;
@@ -319,7 +319,7 @@ public class Renderer
         graphics.closePath();
         graphics.clip();
 
-        // lethal attacks get their own colour so they are recognised at a glance
+        /* lethal attacks get their own colour so they are recognised at a glance */
         for(final ActiveAttack attack : world.getAttacks())
         {
             if(attack.getDefinition().isLethal())
@@ -347,7 +347,7 @@ public class Renderer
                 color = HOSTILE_IMPACT;
             }
 
-            // the flash's identity seeds its sparks, so they keep the same path each frame
+            /* the flash's identity seeds its sparks, so they keep the same path each frame */
             impacts.paint(flash.getShapes(), color, 1.0 - flash.getStrength(), System.identityHashCode(flash));
         }
 
@@ -407,7 +407,7 @@ public class Renderer
         graphics.setLineDashes(null);
     }
 
-    // a boss with no sprite: a coloured circle whose eye looks at the player
+    /* a boss with no sprite: a coloured circle whose eye looks at the player */
     private void drawPlainBoss(final Boss    boss,
                                final Color   color,
                                final Vector2 playerPosition)
@@ -429,7 +429,7 @@ public class Renderer
         fillCircle(eye, EYE_RADIUS);
     }
 
-    // each projectile: fading trail behind it, a soft glow, a bright core
+    /* each projectile: fading trail behind it, a soft glow, a bright core */
     private void drawProjectiles(final List<Projectile> projectiles)
     {
         for(final Projectile projectile : projectiles)
@@ -534,7 +534,7 @@ public class Renderer
         }
     }
 
-    // one thin coloured ring per status effect, outside the shield ring
+    /* one thin coloured ring per status effect, outside the shield ring */
     private void drawStatusRings(final Combatant combatant)
     {
         double radius;
@@ -576,7 +576,7 @@ public class Renderer
         graphics.setEffect(null);
     }
 
-    // damage numbers with a dark outline, so they read over any background
+    /* damage numbers with a dark outline, so they read over any background */
     private void drawTexts(final List<FloatingText> texts)
     {
         graphics.setTextAlign(TextAlignment.CENTER);
@@ -670,7 +670,7 @@ public class Renderer
                             radius * 2.0, radius * 2.0);
     }
 
-    // a ring is an outer circle with an inner circle cut out of it
+    /* a ring is an outer circle with an inner circle cut out of it */
     private void fillRing(final Vector2 center,
                           final double  inner,
                           final double  outer)
@@ -716,7 +716,7 @@ public class Renderer
         return Math.toDegrees(shape.getHalfAngle() * 2.0);
     }
 
-    // a fill that is soft in the middle and stronger towards the edges
+    /* a fill that is soft in the middle and stronger towards the edges */
     private static RadialGradient edgeGradient(final Vector2 center,
                                                final double  radius,
                                                final double  innerShare,
@@ -807,7 +807,7 @@ public class Renderer
             outer  = shape.getOuterRadius();
             sweep  = inner + (outer - inner) * progress;
 
-            // the safe hole's edge matters most, so the gradient is brightest there
+            /* the safe hole's edge matters most, so the gradient is brightest there */
             graphics.setFill(edgeGradient(center, outer, inner / outer, fill));
             fillRing(center, inner, outer);
 
@@ -849,7 +849,7 @@ public class Renderer
             halfWidth = shape.getHalfWidth();
             length    = shape.getLength();
 
-            // draw in the line's own frame: start at (0, 0), running along +x
+            /* draw in the line's own frame: start at (0, 0), running along +x */
             graphics.save();
             graphics.translate(shape.getStart().getX(), shape.getStart().getY());
             graphics.rotate(Math.toDegrees(shape.getAngle()));
@@ -874,7 +874,7 @@ public class Renderer
             graphics.restore();
         }
 
-        // near the end of the wind-up the outline flickers as a last warning
+        /* near the end of the wind-up the outline flickers as a last warning */
         private double warning()
         {
             if(progress < WARNING_PROGRESS)
@@ -1051,7 +1051,7 @@ public class Renderer
             }
         }
 
-        // a strong flash that fades over the first part of the impact
+        /* a strong flash that fades over the first part of the impact */
         private Color flashFill()
         {
             return fade(color.interpolate(Color.WHITE, 0.35), 0.7 * Math.pow(Math.max(0.0, 1.0 - age * 1.6), 1.5));
@@ -1063,7 +1063,7 @@ public class Renderer
             graphics.setLineWidth(1.0 + 3.0 * (1.0 - age));
         }
 
-        // bigger shapes throw more sparks, within reason
+        /* bigger shapes throw more sparks, within reason */
         private int sparkCount(final double size)
         {
             return (int) Math.max(6.0, Math.min(28.0, size / 8.0));

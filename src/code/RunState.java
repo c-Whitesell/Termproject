@@ -19,7 +19,7 @@ import java.util.stream.Collectors;
  */
 public class RunState
 {
-    // share of maximum health restored after each boss
+    /* share of maximum health restored after each boss */
     private static final double BETWEEN_BOSS_HEAL_SHARE = 0.4;
 
     private final List<Ability> ownedAbilities;

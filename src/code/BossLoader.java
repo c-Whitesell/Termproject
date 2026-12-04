@@ -154,13 +154,13 @@ public final class BossLoader
             phases.add(buildPhase(section, attacks));
         }
 
-        // highest threshold first, so the phases are in the order they happen
+        /* highest threshold first, so the phases are in the order they happen */
         phases.sort(Comparator.comparingDouble(BossPhase::getHealthThreshold).reversed());
 
         return buildBoss(bossSection, phases);
     }
 
-    // splits the text into sections of key-value pairs
+    /* splits the text into sections of key-value pairs */
     private static List<Section> readSections(final Scanner scanner,
                                               final String  sourceName) throws BossDataException
     {
@@ -301,7 +301,7 @@ public final class BossLoader
         return phase;
     }
 
-    // one script step: "move X Y", "wait S", or attacks joined by "+"
+    /* one script step: "move X Y", "wait S", or attacks joined by "+" */
     private static ScriptStep parseStep(final Section                       section,
                                         final String                        step,
                                         final Map<String, AttackDefinition> attacks,
@@ -482,8 +482,10 @@ public final class BossLoader
                                     "spokes, ring_circles or scatter");
         }
 
-        // build the shape once now, so bad sizes are reported while loading
-        // instead of in the middle of a fight
+        /*
+         * build the shape once now, so bad sizes are reported while loading
+         * instead of in the middle of a fight
+         */
         try
         {
             factory.create(arena.getCenter(), arena.getCenter().add(1.0, 0.0), new Random());
@@ -496,7 +498,7 @@ public final class BossLoader
         return factory;
     }
 
-    // spokes at a random angle, or at a fixed angle if a fourth number is given
+    /* spokes at a random angle, or at a fixed angle if a fourth number is given */
     private static ShapeFactory parseSpokes(final Section  section,
                                             final String[] parts) throws BossDataException
     {
@@ -649,7 +651,7 @@ public final class BossLoader
             }
         }
 
-        // an optional yes/no key; missing means no
+        /* an optional yes/no key; missing means no */
         boolean yesNo(final String key) throws BossDataException
         {
             final String value;

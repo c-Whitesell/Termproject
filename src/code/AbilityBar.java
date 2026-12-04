@@ -272,7 +272,7 @@ public class AbilityBar
         globalCooldown.start(globalCooldown.getDuration() * gcdMultiplier);
         queuedSlot = NOTHING_QUEUED;
 
-        // the bonus is only switched on while this one use happens
+        /* the bonus is only switched on while this one use happens */
         ability.setComboActive(combo);
         use(ability, world, user);
         ability.setComboActive(false);
@@ -314,14 +314,14 @@ public class AbilityBar
         return true;
     }
 
-    // every ability's own effect, plus any healing its evolution adds
+    /* every ability's own effect, plus any healing its evolution adds */
     private static void use(final Ability   ability,
                             final GameWorld world,
                             final Player    user)
     {
         ability.activate(world, user);
 
-        // the tests use the bar without a world
+        /* the tests use the bar without a world */
         if(world == null)
         {
             return;

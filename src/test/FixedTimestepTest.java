@@ -57,7 +57,7 @@ class FixedTimestepTest
     @Test
     void longPauseIsCappedAtTheMaximumFrameTime()
     {
-        // a 5 second freeze only simulates 0.25 s = 15 updates
+        /* a 5 second freeze only simulates 0.25 s = 15 updates */
         assertEquals(15, timestep.advance(5 * NANOS_PER_SECOND));
     }
 
@@ -83,7 +83,7 @@ class FixedTimestepTest
         assertThrows(IllegalArgumentException.class, () -> new FixedTimestep(1, 0.5));
     }
 
-    // runs one second's worth of evenly spaced frames and counts the updates
+    /* runs one second's worth of evenly spaced frames and counts the updates */
     private int runFrames(final int  frames,
                           final long frameNanos)
     {
@@ -98,7 +98,7 @@ class FixedTimestepTest
             total += timestep.advance(frameNanos);
         }
 
-        // integer division may leave a few nanoseconds of the second unused
+        /* integer division may leave a few nanoseconds of the second unused */
         total += timestep.advance(remainder);
 
         return (int) total;

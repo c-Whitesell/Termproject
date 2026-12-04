@@ -279,7 +279,7 @@ public class WordGame implements Playable
         {
             final List<Score> previousScores;
 
-            // read before appending so that this session is not its own record
+            /* read before appending so that this session is not its own record */
             previousScores = Score.readScoresFromFile(SCORE_FILE);
             Score.appendScoreToFile(current, SCORE_FILE);
             displayHighScoreMessage(current, previousScores);

@@ -24,12 +24,14 @@ import javafx.stage.WindowEvent;
  */
 public final class FxToolkit
 {
-    // JavaFX writes its warnings through Java's logging system under this name
+    /* JavaFX writes its warnings through Java's logging system under this name */
     private static final String JAVAFX_LOGGER_NAME = "javafx";
 
     private static final Object LOCK;
-    // kept in a field: Java only remembers a logger's level while the logger
-    // is still referenced somewhere
+    /*
+     * kept in a field: Java only remembers a logger's level while the logger
+     * is still referenced somewhere
+     */
     private static final Logger JAVAFX_LOGGER;
     private static boolean      started;
     private static boolean      windowOpen;
@@ -95,17 +97,19 @@ public final class FxToolkit
     {
         if(!started)
         {
-            // only errors (SEVERE) get through, not the harmless startup warning
+            /* only errors (SEVERE) get through, not the harmless startup warning */
             JAVAFX_LOGGER.setLevel(Level.SEVERE);
             Platform.startup(() -> { });
-            // closing a window must not shut the toolkit down, because the
-            // user may come back and open another window from the menu
+            /*
+             * closing a window must not shut the toolkit down, because the
+             * user may come back and open another window from the menu
+             */
             Platform.setImplicitExit(false);
             started = true;
         }
     }
 
-    // runs on the JavaFX thread
+    /* runs on the JavaFX thread */
     private static void openWindow(final Supplier<Stage> windowBuilder)
     {
         final Stage stage;
@@ -114,9 +118,11 @@ public final class FxToolkit
         {
             stage = windowBuilder.get();
         }
-        // deliberately broad: whatever goes wrong while building the window,
-        // the console must be told, or it would wait forever for a window
-        // that never opens and the program would freeze
+        /*
+         * deliberately broad: whatever goes wrong while building the window,
+         * the console must be told, or it would wait forever for a window
+         * that never opens and the program would freeze
+         */
         catch(final RuntimeException e)
         {
             System.out.println("The window could not be opened. " + e.getMessage());
@@ -124,8 +130,10 @@ public final class FxToolkit
             return;
         }
 
-        // runLater lets the window's own "hidden" handlers (such as printing
-        // statistics) finish before the console menu is shown again
+        /*
+         * runLater lets the window's own "hidden" handlers (such as printing
+         * statistics) finish before the console menu is shown again
+         */
         stage.addEventHandler(WindowEvent.WINDOW_HIDDEN,
                               event -> Platform.runLater(FxToolkit::signalWindowClosed));
         stage.show();

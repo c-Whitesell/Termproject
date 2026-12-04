@@ -119,7 +119,7 @@ public class SaveFile
         }
         catch(final AtomicMoveNotSupportedException e)
         {
-            // some file systems cannot swap files in one step; a normal move still works
+            /* some file systems cannot swap files in one step; a normal move still works */
             Files.move(temporary, path, StandardCopyOption.REPLACE_EXISTING);
         }
     }
@@ -222,7 +222,7 @@ public class SaveFile
         return Boolean.parseBoolean(value);
     }
 
-    // Integer.parseInt throws NumberFormatException, a kind of IllegalArgumentException
+    /* Integer.parseInt throws NumberFormatException, a kind of IllegalArgumentException */
     private static int number(final Map<String, String> values,
                               final String              key,
                               final int                 defaultValue)

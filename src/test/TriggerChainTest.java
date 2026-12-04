@@ -32,7 +32,7 @@ class TriggerChainTest
         stats = new PlayerStats();
         input = new InputState();
 
-        // no critical hits unless a test asks for them
+        /* no critical hits unless a test asks for them */
         stats.addCritChance(-stats.getCritChance());
         world = new GameWorld(arena, createDummy(),
                               position -> new Player(position, AbilityLibrary.createStarterBar(), stats));
@@ -118,7 +118,7 @@ class TriggerChainTest
             }
         }
 
-        // the chain has burned out: nothing is left flying
+        /* the chain has burned out: nothing is left flying */
         assertTrue(world.getProjectiles().isEmpty());
         assertTrue(mostProjectiles < 100, "Most projectiles at once: " + mostProjectiles);
     }
@@ -164,7 +164,7 @@ class TriggerChainTest
         assertTrue(SynergyGuide.describe(new RunState(UnlockCatalog.getDefaultUnlocks(), 2)).isEmpty());
     }
 
-    // a boss with a huge amount of health that never attacks during a test
+    /* a boss with a huge amount of health that never attacks during a test */
     private static BossDefinition createDummy()
     {
         final AttackDefinition poke;

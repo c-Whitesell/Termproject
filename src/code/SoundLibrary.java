@@ -29,7 +29,7 @@ public final class SoundLibrary
      */
     public static final double MAX_AMPLITUDE = 32767.0;
 
-    // how quickly a tone reaches full loudness, unless it says otherwise
+    /* how quickly a tone reaches full loudness, unless it says otherwise */
     private static final double QUICK_ATTACK = 0.005;
 
     /*
@@ -61,7 +61,7 @@ public final class SoundLibrary
         return mix(recipeFor(event));
     }
 
-    // every sound as a list of tones
+    /* every sound as a list of tones */
     private static List<Tone> recipeFor(final GameEvent event)
     {
         final List<Tone> tones;
@@ -71,24 +71,24 @@ public final class SoundLibrary
         switch(event)
         {
             case ABILITY_ZAP:
-                // a quick falling "pew"
+                /* a quick falling "pew" */
                 tones.add(new Tone(Wave.SQUARE, 0.0, 0.09, 1400.0, 600.0, 0.3));
                 break;
 
             case ABILITY_SLASH:
-                // a sharp swoosh: a hiss that swells and fades, with a low edge
+                /* a sharp swoosh: a hiss that swells and fades, with a low edge */
                 tones.add(new Tone(Wave.NOISE, 0.0, 0.16, 0.0, 0.0, 0.35).withAttack(0.05));
                 tones.add(new Tone(Wave.TRIANGLE, 0.0, 0.12, 500.0, 180.0, 0.25));
                 break;
 
             case ABILITY_BEAM:
-                // a buzzing beam that rises in pitch
+                /* a buzzing beam that rises in pitch */
                 tones.add(new Tone(Wave.SAW, 0.0, 0.2, 260.0, 900.0, 0.22));
                 tones.add(new Tone(Wave.SINE, 0.0, 0.2, 520.0, 1800.0, 0.15));
                 break;
 
             case ABILITY_VOLLEY:
-                // three fast "pew"s in a row
+                /* three fast "pew"s in a row */
                 for(int i = 0; i < 3; i++)
                 {
                     tones.add(new Tone(Wave.SQUARE, i * 0.05, 0.06, 1200.0 - i * 150.0, 700.0 - i * 100.0, 0.24));
@@ -96,33 +96,33 @@ public final class SoundLibrary
                 break;
 
             case ABILITY_SHIELD:
-                // a soft shimmering chord
+                /* a soft shimmering chord */
                 tones.add(new Tone(Wave.SINE, 0.0, 0.4, 523.0, 523.0, 0.25).withAttack(0.04));
                 tones.add(new Tone(Wave.SINE, 0.03, 0.37, 784.0, 790.0, 0.2).withAttack(0.04));
                 tones.add(new Tone(Wave.TRIANGLE, 0.06, 0.3, 1568.0, 1580.0, 0.08).withAttack(0.04));
                 break;
 
             case ABILITY_FIRE:
-                // a low rumble under a rushing whoosh
+                /* a low rumble under a rushing whoosh */
                 tones.add(new Tone(Wave.NOISE, 0.0, 0.32, 0.0, 0.0, 0.3).withAttack(0.08));
                 tones.add(new Tone(Wave.SAW, 0.0, 0.3, 110.0, 70.0, 0.25).withAttack(0.03));
                 break;
 
             case ABILITY_HEAL:
-                // a rising three-note chime
+                /* a rising three-note chime */
                 tones.add(new Tone(Wave.SINE, 0.0, 0.25, 523.0, 523.0, 0.3));
                 tones.add(new Tone(Wave.SINE, 0.08, 0.25, 659.0, 659.0, 0.3));
                 tones.add(new Tone(Wave.SINE, 0.16, 0.35, 784.0, 784.0, 0.3));
                 break;
 
             case ABILITY_SHATTER:
-                // a crunchy crash with a deep drop
+                /* a crunchy crash with a deep drop */
                 tones.add(new Tone(Wave.NOISE, 0.0, 0.3, 0.0, 0.0, 0.4));
                 tones.add(new Tone(Wave.SQUARE, 0.0, 0.3, 140.0, 40.0, 0.3));
                 break;
 
             case ABILITY_BLINK:
-                // a fast upward "bwip"
+                /* a fast upward "bwip" */
                 tones.add(new Tone(Wave.SINE, 0.0, 0.09, 350.0, 1700.0, 0.35));
                 tones.add(new Tone(Wave.TRIANGLE, 0.04, 0.06, 1700.0, 2400.0, 0.12));
                 break;
@@ -152,7 +152,7 @@ public final class SoundLibrary
                 break;
 
             default:
-                // a plain blip for any ability without a sound of its own
+                /* a plain blip for any ability without a sound of its own */
                 tones.add(new Tone(Wave.SQUARE, 0.0, 0.07, 880.0, 1320.0, 0.35));
                 break;
         }
@@ -160,7 +160,7 @@ public final class SoundLibrary
         return tones;
     }
 
-    // adds the tones together, kept within the range a sample can hold
+    /* adds the tones together, kept within the range a sample can hold */
     private static short[] mix(final List<Tone> tones)
     {
         final double[] sum;
@@ -233,7 +233,7 @@ public final class SoundLibrary
             this.attack     = attack;
         }
 
-        // a copy that swells in more slowly (for whooshes and soft chords)
+        /* a copy that swells in more slowly (for whooshes and soft chords) */
         Tone withAttack(final double seconds)
         {
             return new Tone(wave, start, duration, startHertz, endHertz, loudness, seconds);
@@ -266,7 +266,7 @@ public final class SoundLibrary
             }
         }
 
-        // the wave's height at a point in its cycle (phase counts whole cycles)
+        /* the wave's height at a point in its cycle (phase counts whole cycles) */
         private double waveValue(final double phase,
                                  final Random noise)
         {

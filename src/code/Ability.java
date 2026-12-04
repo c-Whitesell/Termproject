@@ -29,7 +29,7 @@ public abstract class Ability
      */
     public static final int MAX_LEVEL = 3;
 
-    // each level after the first adds this share of power
+    /* each level after the first adds this share of power */
     private static final double POWER_PER_LEVEL = 0.25;
 
     private final String          id;

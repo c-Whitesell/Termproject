@@ -2,10 +2,10 @@ applications.txt - where each COMP2522 lesson is used in MyGame (Gauntlet of Emb
 All files are in src/code unless another folder is given.
 
 lesson 1:   initializers (static initializer block)
-                - FxToolkit.java line 37 (sets up the lock shared by the menu and JavaFX threads)
+                - FxToolkit.java line 39 (sets up the lock shared by the menu and JavaFX threads)
             overloading
                 - Vector2.java line 52 and Vector2.java line 62 (add a vector, or add x and y)
-                - Cooldown.java line 37 and Cooldown.java line 49 (start at the normal or a custom length)
+                - Cooldown.java line 39 and Cooldown.java line 51 (start at the normal or a custom length)
                 - RunState.java line 46 and RunState.java line 64 (standard or chosen starting loadout)
 
 lesson 2:   inheritance
@@ -22,13 +22,13 @@ lesson 2:   inheritance
                 - CircularArena.java line 25 (argument checking)
 
 lesson 3:   overriding
-                - Player.java line 131 overrides Combatant.java line 81 (dodge, damage reduction and shield first)
+                - Player.java line 133 overrides Combatant.java line 81 (dodge, damage reduction and shield first)
                 - Boss.java line 154 (no damage between phases)
                 - GameLoop.java line 67 (AnimationTimer's frame method)
             substitution
                 - Boss.java line 265 (an AttackStep, MoveStep or WaitStep is run as a ScriptStep)
                 - ActiveAttack.java line 91 (circles, donuts, cones and lines used as AttackShape)
-                - Player.java line 342 (the boss passed as a Combatant)
+                - Player.java line 346 (the boss passed as a Combatant)
                 - IntermissionScreen.java line 183 (every kind of reward shown as a Reward)
 
 lesson 4:   abstract methods
@@ -44,24 +44,24 @@ lesson 4:   abstract methods
 lesson 5:   collections
                 - StatusEffects.java line 26 (Map: one effect of each kind)
                 - InputState.java line 34 (Set of keys held down)
-                - GameWorld.java line 96 (Lists of attacks, projectiles, effects)
+                - GameWorld.java line 98 (Lists of attacks, projectiles, effects)
                 - BossLoader.java line 113 (Map of attack ids to attacks)
             iterator
-                - GameWorld.java line 388 (removes attacks that have landed while looping)
-                - GameWorld.java line 419 (removes projectiles that hit or expired)
+                - GameWorld.java line 390 (removes attacks that have landed while looping)
+                - GameWorld.java line 421 (removes projectiles that hit or expired)
 
 lesson 6:   lambda expressions
                 - ShapeFactories.java line 26 (attack shapes are lambdas)
                 - PassiveLibrary.java line 94 (what a passive does is a lambda)
                 - GameWindow.java line 107 (event listeners)
             method references
-                - GameWorld.java line 461
+                - GameWorld.java line 463
                 - GameSession.java line 463 (the run builds the player for each fight)
                 - BossLoader.java line 158
             nested classes
                 - Renderer.java line 742 and Renderer.java line 914 (inner classes)
                 - CombatHud.java line 450 (static nested class)
-                - BossLoader.java line 547
+                - BossLoader.java line 549
                 - FloatingText.java line 13 (nested enum)
 
 lesson 8:   scanner
@@ -100,6 +100,6 @@ lesson 11:  design pattern: Visitor
                 - MenuScreen.java line 41 (show() always calls the screen's refresh() first)
 
 lesson 12:  concurrency
-                - FxToolkit.java line 59 (the terminal menu thread opens a window on the JavaFX thread)
-                - FxToolkit.java line 159 and FxToolkit.java line 175 (synchronized wait/notify until the window closes)
-                - FxToolkit.java line 78 (Platform.runLater hands work to the JavaFX thread)
+                - FxToolkit.java line 61 (the terminal menu thread opens a window on the JavaFX thread)
+                - FxToolkit.java line 167 and FxToolkit.java line 183 (synchronized wait/notify until the window closes)
+                - FxToolkit.java line 80 (Platform.runLater hands work to the JavaFX thread)
